@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PrioCare – Die intelligente Patientenklingel</title>
+<meta name="description" content="PrioCare – Die richtige Hilfe, zur richtigen Zeit, durch die richtige Person. Demonstrationsprototyp (Schulprojekt).">
+<meta name="theme-color" content="#16374B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2316374B'/%3E%3Cpath d='M24 41C13 33.5 6 27.5 6 21c0-4.6 3.5-7.8 7.8-7.8 4.1 0 7.1 2.3 10.2 6.1 3.1-3.8 6.1-6.1 10.2-6.1 4.3 0 7.8 3.2 7.8 7.8 0 6.5-7 12.5-18 20Z' fill='none' stroke='%235EEAD4' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M10 28h6l2.4-4.5 3.4 9 3.4-11.5 2.8 7H38' fill='none' stroke='%235EEAD4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#16374B; --teal:#0D9488; --accent:#5EEAD4; --bg:#F4F7FA; --card:#FFFFFF;
+  --text:#16374B; --muted:#64748B; --border:#E2E8F0; --chip:#E8EDF2;
+  --u1:#DC2626; --u2:#EA580C; --u3:#B58B00; --u4:#16A34A; --sos:#BC2833; --blue:#2563EB; --green:#16A34A;
+  --scale:1; --shadow:0 1px 2px rgba(22,55,75,.06),0 4px 14px rgba(22,55,75,.06);
+}
+html{font-size:calc(16px * var(--scale));-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ic{flex-shrink:0;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Logo ---------- */
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:40px;height:40px}
+.logo-text{font-size:1.625rem;font-weight:700;letter-spacing:-.01em;line-height:1}
+.logo.light .logo-text{color:#fff}
+.logo.dark .logo-text{color:var(--primary)}
+
+/* ---------- Startbildschirm ---------- */
+.home{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:24px 20px 20px}
+.home-bar{width:100%;max-width:560px;display:flex;justify-content:flex-end;gap:8px}
+.home-top{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:20px}
+.home-top .logo-mark svg{width:84px;height:84px}
+.home-top h1{font-size:1.625rem;font-weight:700;margin:14px 0 6px;color:var(--primary)}
+.slogan{color:var(--muted);margin:0;max-width:34ch}
+.role-list{width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px;margin:32px 0 24px}
+.role-card{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px 16px;box-shadow:var(--shadow);text-align:left;width:100%;transition:border-color .15s}
+.role-card:hover{border-color:var(--teal)}
+.role-ic{width:58px;height:58px;border-radius:14px;background:#F0FDFA;color:var(--teal);display:grid;place-items:center;flex-shrink:0}
+.role-txt{flex:1;min-width:0}
+.role-txt b{display:block;font-size:1.25rem;font-weight:600;color:var(--primary)}
+.role-txt span{display:block;color:var(--muted);font-size:.9375rem;margin-top:2px}
+.role-arrow{color:var(--muted)}
+.home-foot{margin-top:auto;text-align:center;color:var(--muted);font-size:.8125rem;display:flex;flex-direction:column;gap:6px;align-items:center}
+.mode-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;border-radius:999px;padding:4px 10px;font-size:.75rem;color:var(--muted)}
+.mode-chip .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.mode-chip.on .dot{background:var(--green)}
+.mini-btn{border:1px solid var(--border);background:#fff;border-radius:999px;padding:6px 12px;font-size:.8125rem;font-weight:600;color:var(--primary);display:inline-flex;align-items:center;gap:6px;min-height:36px}
+
+/* ---------- Patientenansicht ---------- */
+body.theme-patient{background:var(--primary)}
+.p-wrap{max-width:1100px;margin:0 auto;padding:0 16px calc(118px + env(safe-area-inset-bottom));min-height:100vh;color:#fff}
+.p-head{display:flex;justify-content:space-between;align-items:center;padding:16px 0 10px;gap:12px}
+.p-room{background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:12px;padding:8px 12px;font-size:.875rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap}
+.p-tools{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 4px}
+.p-tool{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:6px 12px;font-size:.875rem;font-weight:500;min-height:40px}
+.p-tool[aria-pressed="true"]{background:#fff;color:var(--primary);border-color:#fff}
+.p-title{font-size:1.5rem;font-weight:700;margin:18px 0 4px;line-height:1.25}
+.p-sub{margin:0 0 18px;color:#CBD5E1}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:640px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:980px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:#fff;color:var(--primary);border:none;border-radius:14px;min-height:6.9rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 8px;font-size:1.125rem;font-weight:600;text-align:center;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.18);overflow-wrap:break-word;hyphens:manual}
+.tile .ic{width:34px;height:34px}
+.tile:active{transform:scale(.985)}
+.tile.sel{outline:3px solid var(--accent);outline-offset:0}
+.p-active{display:flex;align-items:center;gap:10px;width:100%;background:#fff;color:var(--primary);border:none;border-radius:14px;padding:14px 16px;margin:0 0 16px;font-weight:600;text-align:left;min-height:56px}
+.p-active .ic{color:var(--teal)}
+.p-active span{flex:1}
+.p-foot{color:#CBD5E1;font-size:.8125rem;margin:20px 0 0;display:flex;gap:8px;align-items:flex-start}
+.p-back{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:12px;padding:8px 14px 8px 10px;margin:14px 0 4px;font-weight:600;min-height:44px}
+.p-card{background:#fff;color:var(--primary);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.p-card + .p-card{margin-top:12px}
+.p-card h2{font-size:1.25rem;font-weight:600;margin:0 0 6px}
+.p-card h3{font-size:1.0625rem;font-weight:600;margin:18px 0 10px}
+.p-hint{color:var(--muted);font-size:.875rem;margin:0 0 12px}
+.p-now{display:flex;align-items:center;gap:14px;width:100%;background:#fff;color:var(--primary);border:3px solid var(--accent);border-radius:16px;padding:16px;margin:12px 0;text-align:left;font-size:1.125rem;font-weight:700;min-height:76px}
+.p-now small{display:block;font-weight:500;font-size:.875rem;color:var(--muted)}
+.p-now .ic{color:var(--teal)}
+.scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.scale{grid-template-columns:repeat(11,minmax(0,1fr))}}
+.scale button{min-height:54px;border-radius:12px;border:2px solid var(--border);background:#fff;color:var(--primary);font-size:1.125rem;font-weight:700}
+.scale button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.scale-legend{display:flex;justify-content:space-between;color:var(--muted);font-size:.8125rem;margin-top:8px}
+.regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.regions{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.regions button{min-height:50px;border-radius:12px;border:2px solid var(--border);background:#fff;color:var(--primary);font-weight:600;padding:8px}
+.regions button.on{border-color:var(--teal);background:#F0FDFA}
+.p-send{width:100%;min-height:58px;margin-top:18px;background:var(--teal);color:#fff;border:none;border-radius:14px;font-size:1.125rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(min-width:640px){.choice-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.choice-grid .tile.wide{grid-column:1/-1}
+textarea.p-text{width:100%;min-height:130px;border:2px solid var(--border);border-radius:12px;padding:12px;font-size:1.0625rem;color:var(--primary);resize:vertical}
+textarea.p-text:focus{border-color:var(--teal);outline:none}
+.voice-btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:#fff;border:2px solid var(--teal);color:var(--teal);border-radius:12px;padding:10px 14px;font-weight:700;min-height:48px}
+.voice-btn.rec{background:var(--teal);color:#fff}
+.st-head{display:flex;gap:14px;align-items:flex-start}
+.st-ic{width:56px;height:56px;border-radius:14px;background:#F0FDFA;color:var(--teal);display:grid;place-items:center;flex-shrink:0}
+.st-head h2{margin:0;font-size:1.25rem}
+.st-time{color:var(--muted);font-size:.875rem;margin-top:2px}
+.st-pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-weight:700;font-size:.875rem;padding:4px 10px;border-radius:999px}
+.steps{list-style:none;margin:18px 0 6px;padding:0}
+.step{display:flex;gap:12px;position:relative;padding-bottom:18px}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:15px;top:32px;bottom:2px;width:2px;background:var(--border)}
+.step:last-child::before{display:none}
+.step.done::before{background:var(--green)}
+.step-dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;border:2px solid var(--border);background:#fff;color:#94A3B8;font-weight:700;font-size:.875rem}
+.step.done .step-dot{background:var(--green);border-color:var(--green);color:#fff}
+.step.cur .step-dot{background:#fff;border:3px solid var(--teal);color:var(--teal)}
+.step-txt{padding-top:4px}
+.step-txt b{display:block;font-weight:600;font-size:1rem}
+.step.pend .step-txt b{color:#94A3B8;font-weight:500}
+.step.cur .step-txt b{color:var(--teal)}
+.step-txt small{color:var(--muted);font-size:.8125rem}
+.st-info{background:#F4F7FA;border-radius:12px;padding:12px;margin:14px 0 0;font-size:.9375rem;display:flex;gap:10px;align-items:flex-start}
+.st-info .ic{color:var(--teal);margin-top:2px}
+.st-actions{display:grid;gap:12px;margin-top:12px}
+@media(min-width:760px){.st-actions{grid-template-columns:repeat(3,1fr)}}
+.st-btn{display:flex;align-items:center;gap:12px;background:#fff;color:var(--primary);border:none;border-radius:14px;padding:14px 16px;font-weight:600;font-size:1.0625rem;min-height:62px;text-align:left}
+.st-btn .ic{color:var(--teal)}
+.st-btn.worse{color:var(--sos)}
+.st-btn.worse .ic{color:var(--sos)}
+.mini-list{display:grid;gap:8px;margin-top:8px}
+.mini-item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 12px;color:#fff;text-align:left;min-height:48px}
+.mini-item span{flex:1}
+.mini-item small{color:#CBD5E1}
+.sec-label{color:#CBD5E1;font-size:.8125rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:22px 0 4px}
+.sos-bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--primary);z-index:30;border-top:1px solid rgba(255,255,255,.12)}
+.sos{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:1068px;margin:0 auto;min-height:78px;background:var(--sos);color:#fff;border:none;border-radius:16px;font-size:1.375rem;font-weight:700;letter-spacing:.01em;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.sos .ic{width:32px;height:32px}
+.sos:active{transform:scale(.99)}
+
+/* ---------- Pflegepersonal ---------- */
+body.theme-staff{background:var(--bg)}
+.s-top{position:sticky;top:0;z-index:20}
+.emg{display:flex;align-items:center;gap:12px;background:var(--u1);color:#fff;padding:10px 16px;font-weight:700;border:none;width:100%;text-align:left;font-size:1rem;min-height:48px}
+.emg + .emg{border-top:1px solid rgba(255,255,255,.35)}
+.emg span{flex:1}
+.emg small{font-weight:600;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.s-head{background:var(--primary);color:#fff;min-height:82px;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:12px}
+.s-sub{font-size:.8125rem;color:#CBD5E1;margin-top:5px;padding-left:50px;white-space:nowrap}
+@media(max-width:420px){.s-sub{padding-left:0}}
+.s-head-r{display:flex;gap:10px;align-items:center}
+.head-btn{position:relative;width:46px;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;display:grid;place-items:center}
+.head-btn.av{border-radius:50%;background:var(--teal);border-color:var(--teal);font-weight:700;font-size:.9375rem}
+.badge-count{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:var(--u1);color:#fff;font-size:.75rem;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--primary)}
+.s-body{display:flex;align-items:flex-start}
+.s-main{flex:1;min-width:0;padding:16px 16px calc(98px + env(safe-area-inset-bottom));max-width:980px;margin:0 auto}
+.s-nav{position:fixed;left:0;right:0;bottom:0;height:calc(70px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);z-index:25}
+.nav-it{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:none;color:var(--muted);font-size:.75rem;font-weight:500}
+.nav-it.on{color:var(--teal);font-weight:700}
+.nav-role{display:none}
+@media(min-width:1024px){
+  .s-nav{position:sticky;top:100px;height:auto;width:240px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;border:1px solid var(--border);border-radius:16px;margin:16px 0 16px 16px;padding:12px;box-shadow:var(--shadow)}
+  .nav-it{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;border-radius:12px;font-size:.9375rem;min-height:48px}
+  .nav-it.on{background:#F0FDFA}
+  .nav-role{display:block;font-size:.75rem;color:var(--muted);padding:4px 14px 10px;border-bottom:1px solid var(--border);margin-bottom:6px}
+  .s-main{padding-bottom:32px}
+}
+.page-title{font-size:1.5rem;font-weight:700;margin:4px 0 14px}
+.h2{font-size:1.25rem;font-weight:600;margin:24px 0 12px}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 12px;box-shadow:var(--shadow)}
+.stat-l{font-size:.8125rem;color:var(--muted);font-weight:600}
+.stat-n{font-size:1.875rem;font-weight:700;line-height:1.1;margin-top:6px}
+.filters{margin:16px 0 14px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg + .seg{margin-top:10px}
+.chip{border:none;background:var(--chip);color:var(--primary);border-radius:999px;padding:8px 16px;font-size:.875rem;font-weight:600;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--teal);color:#fff}
+.chip.sm{min-height:36px;padding:6px 12px;font-size:.8125rem}
+.chip .cnt{background:rgba(22,55,75,.1);border-radius:999px;padding:0 7px;font-size:.75rem}
+.chip.on .cnt{background:rgba(255,255,255,.25)}
+.hint{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:.8125rem;margin:0 0 12px}
+.hint .ic{margin-top:1px}
+.list{display:flex;flex-direction:column;gap:12px}
+.task{background:#fff;border:1px solid var(--border);border-radius:12px;padding:15px 16px;box-shadow:var(--shadow);display:grid;grid-template-columns:5px minmax(0,1fr);column-gap:14px;scroll-margin:140px}
+.task.crit{background:#FFFBFB}
+.task.overdue{border:2px solid var(--uc);padding:14px 15px}
+.task.flash{outline:3px solid var(--accent);outline-offset:2px}
+.task.isdone{opacity:.92}
+.bar{width:5px;height:60px;border-radius:3px}
+.t-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.t-meta{font-size:.8125rem;color:var(--muted)}
+.t-title{font-size:1.125rem;font-weight:700;margin:3px 0 4px;line-height:1.3}
+.t-detail{font-size:.875rem;color:var(--primary);margin:0 0 6px}
+.t-qual{display:flex;gap:6px;align-items:center;font-size:.875rem;font-weight:600}
+.q-fk{color:var(--primary)} .q-both{color:var(--teal)} .q-hk{color:var(--green)}
+.urg{font-size:.8125rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.urg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{display:inline-flex;gap:5px;align-items:center;font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;background:#F1F5F9;color:var(--primary)}
+.pill.warn{background:#FFF7ED;color:#9A3412}
+.pill.red{background:#FEF2F2;color:#B91C1C}
+.pill.blue{background:#EFF6FF;color:var(--blue)}
+.pill.teal{background:#F0FDFA;color:#0F766E}
+.t-actions{grid-column:1/-1;margin-top:12px}
+.btn-take,.btn-main{width:100%;min-height:48px;border-radius:12px;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-take{background:#fff;border:2px solid var(--teal);color:var(--teal)}
+.btn-take:hover{background:#F0FDFA}
+.btn-main{background:var(--teal);border:2px solid var(--teal);color:#fff}
+.btn-danger{width:100%;min-height:48px;border-radius:12px;font-weight:700;background:#fff;border:2px solid var(--u1);color:var(--u1);display:flex;align-items:center;justify-content:center;gap:8px}
+.act-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn-sm{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);color:var(--primary);border-radius:10px;padding:7px 11px;font-size:.8125rem;font-weight:600;min-height:40px}
+.btn-sm:hover{border-color:var(--teal)}
+.btn-sm.alert{color:var(--u1);border-color:#FECACA}
+.inprog{color:var(--blue);font-weight:700;display:flex;gap:8px;align-items:center;font-size:.9375rem;padding:10px 12px;background:#EFF6FF;border-radius:10px}
+.inprog .dotb{width:10px;height:10px;border-radius:50%;background:var(--blue);flex-shrink:0}
+.inprog small{color:var(--primary);font-weight:500}
+.done-line{color:var(--green);font-weight:700;display:flex;gap:8px;align-items:center;padding:10px 12px;background:#F0FDF4;border-radius:10px}
+.done-line small{color:var(--muted);font-weight:500}
+.only-fk{display:flex;gap:8px;align-items:center;font-size:.875rem;color:var(--muted);margin:0 0 6px}
+details.hist{margin-top:10px;font-size:.8125rem;color:var(--muted)}
+details.hist summary{cursor:pointer;font-weight:600;color:var(--primary);min-height:28px;display:flex;align-items:center;gap:6px}
+details.hist ul{margin:6px 0 0;padding-left:18px}
+details.hist li{margin:2px 0}
+.empty{background:#fff;border:1px dashed var(--border);border-radius:14px;padding:28px 16px;text-align:center;color:var(--muted)}
+.empty .ic{margin:0 auto 8px;color:var(--teal)}
+
+/* Statistik */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(min-width:720px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.kpi-l{font-size:.8125rem;color:var(--muted);font-weight:600;display:flex;gap:6px;align-items:center}
+.kpi-n{font-size:1.75rem;font-weight:700;margin-top:6px;line-height:1.1}
+.kpi-n small{font-size:.875rem;font-weight:600;color:var(--muted);margin-left:3px}
+.charts{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+@media(min-width:900px){.charts{grid-template-columns:1fr 1fr}}
+.chart{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.chart h3{font-size:1.0625rem;font-weight:600;margin:0 0 12px}
+.donut-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut-wrap svg{width:150px;height:150px;flex-shrink:0}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:8px;flex:1;min-width:160px}
+.legend li{display:flex;align-items:center;gap:8px;font-size:.875rem}
+.legend i{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.legend span{flex:1}
+.legend b{font-weight:700}
+.bars{display:grid;gap:10px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,38%) 1fr 34px;gap:10px;align-items:center;font-size:.875rem}
+.bar-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:14px;background:#F1F5F9;border-radius:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:7px}
+.bar-row b{text-align:right}
+.line svg{width:100%;height:auto;display:block}
+.chart-note{color:var(--muted);font-size:.8125rem;margin:12px 0 0}
+.nodata{color:var(--muted);font-size:.875rem;padding:24px 0;text-align:center}
+
+/* Profil */
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.card + .card{margin-top:12px}
+.card h3{font-size:1.0625rem;font-weight:600;margin:0 0 12px}
+.prof-head{display:flex;gap:14px;align-items:center}
+.avatar{width:58px;height:58px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.25rem;flex-shrink:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border);flex-wrap:wrap}
+.row:first-of-type{border-top:none}
+.row label,.row .lbl{font-weight:600;display:flex;gap:8px;align-items:center}
+select.sel,input.inp{border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:#fff;color:var(--primary);min-height:44px;font-weight:500}
+input.inp{text-transform:uppercase;letter-spacing:.08em;width:130px}
+.switch{position:relative;width:52px;height:30px;border-radius:15px;border:none;background:#CBD5E1;padding:0;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch[aria-checked="true"]{background:var(--teal)}
+.switch[aria-checked="true"]::after{left:25px}
+.view-btns{display:grid;gap:8px}
+@media(min-width:640px){.view-btns{grid-template-columns:repeat(3,1fr)}}
+.view-btn{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;font-weight:600;color:var(--primary);min-height:52px;text-align:left}
+.view-btn .ic{color:var(--teal)}
+.view-btn.on{border:2px solid var(--teal);background:#F0FDFA}
+.btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:2px solid var(--teal);color:var(--teal);border-radius:12px;padding:10px 16px;font-weight:700;min-height:46px}
+.btn-solid{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--teal);border:2px solid var(--teal);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;min-height:46px}
+.btn-reset{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:2px solid var(--u1);color:var(--u1);border-radius:12px;padding:12px 16px;font-weight:700;min-height:50px}
+.small{color:var(--muted);font-size:.8125rem;margin:6px 0 0}
+.sync-box{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.status-dot{display:inline-flex;align-items:center;gap:6px;font-size:.8125rem;font-weight:600}
+.status-dot i{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.status-dot.ok i{background:var(--green)} .status-dot.err i{background:var(--u1)} .status-dot.wait i{background:var(--u3)}
+.disclaimer{background:#fff;border:1px solid var(--border);border-left:5px solid var(--teal);border-radius:12px;padding:12px 14px;font-size:.8125rem;color:var(--muted);margin-top:12px}
+
+/* Modal, Panel, Toast */
+.backdrop{position:fixed;inset:0;background:rgba(22,55,75,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.backdrop{align-items:center;padding:24px}}
+.modal{background:#fff;color:var(--primary);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 10px 40px rgba(0,0,0,.25)}
+@media(min-width:640px){.modal{border-radius:18px}}
+.modal-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.modal-h h2{font-size:1.25rem;font-weight:600;margin:0}
+.x-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:#fff;display:grid;place-items:center;color:var(--primary)}
+.opt-list{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--border);border-radius:12px;padding:12px 14px;text-align:left;min-height:56px;width:100%}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt.cur{border-color:var(--teal);background:#F0FDFA}
+.opt .sw{width:16px;height:16px;border-radius:50%;flex-shrink:0}
+.opt b{display:block;font-weight:600}
+.opt small{display:block;color:var(--muted);font-size:.8125rem}
+.opt .grow{flex:1}
+.modal textarea{width:100%;min-height:80px;border:1px solid var(--border);border-radius:12px;padding:10px;color:var(--primary)}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.bell-list{display:grid;gap:8px}
+.bell-it{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff;text-align:left;width:100%;min-height:56px}
+.bell-it i{width:5px;height:38px;border-radius:3px;flex-shrink:0}
+.bell-it span{flex:1}
+.bell-it small{display:block;color:var(--muted);font-size:.8125rem}
+#toast-root{position:fixed;left:0;right:0;bottom:calc(100px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:80;pointer-events:none;padding:0 16px}
+.toast{background:var(--primary);color:#fff;border-radius:12px;padding:12px 16px;font-weight:600;font-size:.9375rem;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:480px;display:flex;gap:10px;align-items:center;pointer-events:auto}
+.toast.red{background:var(--u1)}
+.toast.ok .ic{color:var(--accent)}
+body.theme-patient #toast-root{top:12px;bottom:auto}
+body.theme-patient .toast{background:#fff;color:var(--primary)}
+body.theme-patient .toast .ic{color:var(--teal)}
+body.theme-patient .toast.red{background:#fff;color:var(--sos);border:3px solid var(--sos)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   PrioCare – Demonstrationsprototyp (Schulprojekt)
+   Alle Daten sind fiktiv. Nicht für den klinischen Einsatz freigegeben.
+   ===================================================================== */
+
+const STATE_KEY = 'priocare-state-v1';
+const PREF_KEY  = 'priocare-prefs-v1';
+const SESS_KEY  = 'priocare-session-v1';
+const MIN = 60000;
+const CLIENT = Math.random().toString(36).slice(2, 10);
+
+/* ---------- Icons (Lucide-Stil, 24px, Linien) ---------- */
+const I = {
+  bedPatient:'<path d="M2 4v16"/><path d="M2 17h20"/><path d="M22 20v-6a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="12" r="2.2"/>',
+  stethoscope:'<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+  handHeart:'<path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/>',
+  chevronRight:'<path d="m9 18 6-6-6-6"/>',
+  chevronLeft:'<path d="m15 18-6-6 6-6"/>',
+  wind:'<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+  activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  stomach:'<path d="M10 2v4.5c0 1.6-1.2 2.6-2.6 3.6C5.6 11.4 4 13 4 15.8 4 19.2 6.8 22 10.2 22c3.2 0 5.3-1.4 7.4-3.4 1.7-1.6 2.4-3.4 2.4-5.2 0-2.6-1.8-4.4-4.2-4.4-1.8 0-3 1-3.8 2.4"/><path d="M14 2v3"/>',
+  rotate:'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><circle cx="12" cy="12" r="2"/>',
+  toilet:'<path d="M7 12h13a1 1 0 0 1 1 1 5 5 0 0 1-5 5h-.6a.5.5 0 0 0-.42.77l1.54 2.46a.5.5 0 0 1-.42.77H5.4a.5.5 0 0 1-.42-.77L7 18"/><path d="M8 18a5 5 0 0 1-5-5V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/>',
+  walk:'<circle cx="13" cy="4" r="2"/><path d="m9 21 2.5-6.5"/><path d="M15 21v-4.5l-2.5-2.5 1-5"/><path d="M7 12.5 9.5 9l4-.5 2.5 3 2.5 1"/>',
+  foodDrink:'<path d="M3 2v6a2 2 0 0 0 4 0V2"/><path d="M5 2v20"/><path d="M12 8h9l-1.2 12.2a2 2 0 0 1-2 1.8h-2.6a2 2 0 0 1-2-1.8Z"/><path d="M12.4 12.5h8.2"/>',
+  utensils:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  window:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/><path d="M3 12h18"/>',
+  windowOpen:'<path d="M3 21V5a2 2 0 0 1 2-2h7v18"/><path d="M3 12h9"/><path d="M12 3l8 3v15l-8-3"/>',
+  bed:'<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
+  bedDouble:'<path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/>',
+  droplets:'<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
+  infusion:'<path d="M9 2h6"/><path d="M7 4h10v9a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3Z"/><path d="M7 9h4"/><path d="M12 16v3"/><path d="M12 19c0 1.7 1.2 3 3 3h2"/>',
+  bandage:'<path d="M10 10.01h.01"/><path d="M10 14.01h.01"/><path d="M14 10.01h.01"/><path d="M14 14.01h.01"/><path d="M18 6v12"/><path d="M6 6v12"/><rect x="2" y="6" width="20" height="12" rx="2"/>',
+  message:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  siren:'<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.93 4.93.7.7"/><path d="M12 12v6"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  checkCircle:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  bell:'<path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>',
+  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  dashboard:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  clipboard:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  barChart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  sliders:'<path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  forward:'<path d="m15 17 5-5-5-5"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/>',
+  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  userPlus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>',
+  userCheck:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  repeat:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  trendDown:'<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
+  heartPulse:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+  plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+  volume:'<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.36 18.36a9 9 0 0 0 0-12.73"/>',
+  type:'<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  swap:'<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  glass:'<path d="M5.12 4.1A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 1 1.1L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z"/><path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/>',
+  coffee:'<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+  zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  wifi:'<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/>',
+  monitor:'<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  eye:'<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+};
+function icon(n, s = 24, extra = '') {
+  return `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${I[n] || ''}</svg>`;
+}
+function logoMark(size = 40) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <path d="M24 43C12 35 4 28.5 4 21.2 4 16 8 12.5 12.8 12.5c4.6 0 8 2.6 11.2 6.8 3.2-4.2 6.6-6.8 11.2-6.8 4.8 0 8.8 3.5 8.8 8.7C44 28.5 36 35 24 43Z" stroke="#0D9488" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M8.5 28H15l2.5-4.5 3.5 9 3.5-12 3 7.5h12" stroke="#0D9488" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 14.2h8c-.9-.9-1.5-2-1.5-3.8V8.9a2.5 2.5 0 0 0-5 0v1.5c0 1.8-.6 2.9-1.5 3.8Z" fill="#0D9488"/>
+    <path d="M23 16a1.1 1.1 0 0 0 2 0" stroke="#0D9488" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M17.2 6.8 16 5.8M30.8 6.8 32 5.8" stroke="#0D9488" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`;
+}
+function logo(variant = 'dark', size = 40) {
+  return `<div class="logo ${variant}" aria-label="PrioCare">${logoMark(size)}<span class="logo-text">PrioCare</span></div>`;
+}
+
+/* ---------- Übersetzungen ---------- */
+const I18N = {
+de: {
+  slogan:'Die richtige Hilfe, zur richtigen Zeit, durch die richtige Person.',
+  demoNote:'Demonstrationsmodus – Schulprojekt',
+  notClinical:'Demonstrationsprototyp – nicht für den klinischen Einsatz freigegeben. Alle Daten sind fiktiv.',
+  'role.patient':'Patientenansicht', 'role.patient.d':'Unterstützung anfordern',
+  'role.fk':'Pflegefachkraft', 'role.fk.d':'Patientenrufe und pflegerische Aufgaben verwalten',
+  'role.hk':'Pflegehilfskraft', 'role.hk.d':'Unterstützende Aufgaben übernehmen',
+  'r.fk':'Pflegefachkraft', 'r.hk':'Pflegehilfskraft',
+  'p.room':'Zimmer {r} · Bett {b}', 'p.title':'Wie können wir Ihnen helfen?', 'p.sub':'Bitte wählen Sie Ihr Anliegen aus.',
+  'p.active':'{n} aktive Anfrage(n) – Status ansehen', 'p.bell':'Die klassische Patientenklingel am Bett bleibt jederzeit zusätzlich nutzbar.',
+  'p.font':'Schrift', 'p.read':'Vorlesen', 'p.lang':'English',
+  'c.atemnot':'Atemnot','c.schmerzen':'Schmerzen','c.uebelkeit':'Übelkeit','c.schwindel':'Schwindel',
+  'c.toilette':'Toiletten­gang','c.aufstehen':'Aufstehen','c.essen':'Essen & Trinken','c.fenster':'Fenster öffnen',
+  'c.lagerung':'Lagerung','c.koerperpflege':'Körper­pflege','c.infusion':'Infusions­problem','c.verband':'Verband­problem',
+  'c.bettwaesche':'Bett­wäsche','c.sonstiges':'Sonstiges',
+  sos:'NOTFALL – Sofort Hilfe', back:'Zurück',
+  'pain.title':'Wie stark sind Ihre Schmerzen?', 'pain.scale':'0 = keine Schmerzen · 10 = stärkste vorstellbare Schmerzen',
+  'pain.none':'keine', 'pain.max':'sehr stark',
+  'pain.region':'Wo tut es weh? (optional)', 'pain.now':'Sofort Hilfe anfordern', 'pain.nowHint':'Ohne weitere Fragen – sofort senden',
+  'pain.send':'Anfrage senden', 'pain.pick':'Bitte wählen Sie eine Zahl.',
+  'reg.kopf':'Kopf','reg.brust':'Brust','reg.bauch':'Bauch','reg.ruecken':'Rücken','reg.arme':'Arme','reg.beine':'Beine','reg.op':'Wunde / OP-Bereich','reg.andere':'Andere Stelle',
+  'food.title':'Was möchten Sie?', 'food.wasser':'Wasser','food.tee':'Tee','food.essen':'Essen','food.hilfe':'Hilfe beim Essen oder Trinken',
+  'win.title':'Fenster', 'win.sub':'Was sollen wir tun?', 'win.auf':'Fenster öffnen','win.zu':'Fenster schließen',
+  'other.title':'Was können wir für Sie tun?', 'other.ph':'Beschreiben Sie kurz Ihr Anliegen …', 'other.voice':'Spracheingabe',
+  'other.stop':'Aufnahme beenden', 'other.noVoice':'Spracheingabe wird von diesem Browser nicht unterstützt.',
+  'other.send':'Anfrage senden', 'other.empty':'Bitte geben Sie kurz Ihr Anliegen ein oder nutzen Sie die Spracheingabe.',
+  'st.time':'Gerufen um {t} Uhr', 'st.status':'Status',
+  'step.sent':'Anfrage wurde gesendet','step.seen':'Anfrage wurde wahrgenommen','step.taken':'Pflegepersonal hat die Aufgabe übernommen','step.done':'Aufgabe wurde erledigt',
+  'stat.open':'Gesendet','stat.seen':'Wahrgenommen','stat.progress':'In Bearbeitung','stat.done':'Erledigt',
+  'st.by':'{n} ({r}) kümmert sich um Ihr Anliegen.', 'st.noEta':'Ihre Anfrage ist auf der Station angekommen. Wir kommen so schnell wie möglich – eine Ankunftszeit können wir nicht zuverlässig angeben.',
+  'st.doneInfo':'Ihr Anliegen wurde erledigt. Sie können jederzeit ein weiteres Anliegen melden.',
+  'st.sosInfo':'Der Notruf wurde mit höchster Dringlichkeit an das gesamte Pflegeteam gesendet.',
+  'st.another':'Weiteres Anliegen melden','st.again':'Erneut Hilfe anfordern','st.worse':'Mein Zustand hat sich verschlechtert',
+  'st.againDone':'Ihre Anfrage wurde erneut gesendet.','st.worseDone':'Ihre Meldung wurde als sehr dringend gesendet.',
+  'st.sent':'Ihre Anfrage wurde gesendet.','st.sosSent':'Notruf gesendet. Das Pflegeteam wurde sofort alarmiert.',
+  'st.others':'Ihre aktiven Anfragen', 'st.reminded':'Erneut angefordert: {n}×',
+  'pn.seen':'Ihre Anfrage wurde wahrgenommen.','pn.taken':'{n} hat Ihre Anfrage übernommen.','pn.done':'Ihre Anfrage wurde erledigt.',
+  settings:'Einstellungen','set.room':'Zimmer','set.bed':'Bett','set.font':'Schriftgröße','set.lang':'Sprache','set.tts':'Sprachausgabe',
+  'set.switch':'Ansicht wechseln', 'set.roomNote':'Im Demonstrationsmodus können Zimmer und Bett frei gewählt werden.',
+  'font.1':'Normal','font.2':'Groß','font.3':'Sehr groß', close:'Schließen',
+  'topic.atemnot':'Akute Atemnot','topic.notfall':'Notfallruf','topic.brustschmerz':'Akute Brustschmerzen','topic.sturz':'Sturz',
+  'topic.verschlechtert':'Zustand hat sich verschlechtert','topic.zustand':'Zustandsveränderung gemeldet',
+  'topic.schmerzen_stark':'Starke Schmerzen','topic.schmerzen_sofort':'Schmerzen – sofortige Hilfe','topic.schmerzen':'Schmerzen',
+  'topic.infusion':'Infusionsproblem','topic.verband':'Verbandproblem','topic.schwindel':'Neu aufgetretener Schwindel','topic.uebelkeit':'Übelkeit',
+  'topic.toilette':'Toilettengang','topic.aufstehen':'Unterstützung beim Aufstehen','topic.lagerung':'Lagerung','topic.koerperpflege':'Körperpflege',
+  'topic.essenhilfe':'Unterstützung beim Essen/Trinken','topic.sonstiges':'Sonstiges Anliegen',
+  'topic.wasser':'Wasser bringen','topic.tee':'Tee bringen','topic.essen':'Essen bringen','topic.fenster_auf':'Fenster öffnen','topic.fenster_zu':'Fenster schließen','topic.bettwaesche':'Bettwäsche wechseln',
+  'grp.schmerzen':'Schmerzen',
+  u1:'Sehr dringend', u2:'Dringend', u3:'Zeitnah', u4:'Gering', 'u4.long':'Geringe Dringlichkeit',
+  'u1.ex':'z. B. akute Atemnot, Brustschmerzen, Notfallruf, Sturz','u2.ex':'z. B. starke Schmerzen, Infusionsproblem, Schwindel, blutender Verband',
+  'u3.ex':'z. B. Toilettengang, Aufstehen, Lagerung, Körperpflege','u4.ex':'z. B. Fenster, Wasser, Bettwäsche, Serviceaufgaben',
+  'q.fk':'Pflegefachkraft erforderlich','q.both':'Pflegefachkraft oder geeignete Pflegehilfskraft','q.hk':'Pflegehilfskraft ausreichend',
+  'q.fk.ex':'Beurteilung von Atemnot, Schmerzen, Infusionen, Wunden, Zustandsverschlechterungen',
+  'q.both.ex':'Toilettengang, Mobilisation, Lagerung, Körperpflege, Nahrungsaufnahme','q.hk.ex':'Fenster, Getränke, Bettwäsche, persönliche Gegenstände',
+  's.sub':'Station 2 · Aufgabenmanagement','s.open':'Offen','s.progress':'In Bearbeitung','s.done':'Erledigt',
+  'f.all':'Alle','f.fk':'Fachkraft','f.hk':'Hilfskraft',
+  'f.hkHint':'Angezeigt werden für Pflegehilfskräfte freigegebene Aufgaben. Sehr dringende Rufe und Notfälle bleiben immer sichtbar.',
+  'f.sosHint':'Sehr dringende Rufe und Notfälle werden durch den Rollenfilter nie ausgeblendet.',
+  'nav.overview':'Übersicht','nav.tasks':'Aufgaben','nav.stats':'Statistik','nav.profile':'Profil',
+  'ago.now':'Gerade eben','ago.min':'Vor {n} Min.','ago.h':'Vor {n} Std.','ago.d':'Vor {n} Tg.',
+  'a.take':'Aufgabe übernehmen','a.done':'Als erledigt markieren','a.forward':'Aufgabe weiterleiten','a.callFk':'Pflegefachkraft hinzuziehen',
+  'a.callHk':'Pflegehilfskraft hinzuziehen','a.prio':'Priorität ändern','a.qual':'Zuständigkeit ändern','a.delegate':'Delegieren',
+  'a.team':'Notfallteam alarmieren','a.report':'Zustandsveränderung melden','a.support':'Unterstützung zusagen',
+  't.doneLabel':'Aufgabe erledigt','t.byAt':'von {n} · {t} Uhr','t.progress':'In Bearbeitung','t.onlyFk':'Übernahme nur durch eine Pflegefachkraft',
+  'b.unanswered':'Unbeantwortet','b.long':'Lange Wartezeit · {n} Min.','b.again':'Erneut gerufen {n}×','b.supFk':'Pflegefachkraft angefordert',
+  'b.supHk':'Pflegehilfskraft angefordert','b.supAcc':'Unterstützung: {n}','b.team':'Notfallteam alarmiert','b.sos':'Notfallknopf','b.changed':'Manuell angepasst',
+  'd.pain':'Schmerzstärke {n}/10','d.region':'Region: {r}','d.via':'gemeldet von {n}','d.ref':'bezogen auf: {r}','d.obs':'Beobachtung: {r}',
+  history:'Verlauf',
+  'h.created':'Ruf ausgelöst','h.taken':'Übernommen von {n}','h.done':'Erledigt von {n}','h.prio':'Priorität {a} → {b} ({n})','h.qual':'Zuständigkeit geändert ({n})',
+  'h.fwd':'Weitergeleitet an {to} ({n})','h.release':'Wieder freigegeben ({n})','h.support':'{r} angefordert ({n})','h.supAcc':'Unterstützung zugesagt ({n})',
+  'h.again':'Patient hat erneut gerufen','h.team':'Notfallteam alarmiert ({n})','h.deleg':'Delegiert an {to} ({n})',
+  empty:'Keine Aufgaben für diese Filterauswahl.',
+  'toast.new':'Neuer Ruf: Zimmer {r} · {topic}','toast.taken':'Aufgabe übernommen','toast.already':'Diese Aufgabe wurde bereits von {n} übernommen.',
+  'toast.done':'Aufgabe als erledigt markiert','toast.fwd':'Aufgabe an {n} weitergeleitet','toast.release':'Aufgabe wieder freigegeben',
+  'toast.support':'{r} wurde hinzugezogen','toast.supportReq':'Unterstützung angefordert: Zimmer {r} · {topic}','toast.supAcc':'Unterstützung zugesagt',
+  'toast.prio':'Priorität geändert','toast.qual':'Zuständigkeit geändert','toast.reset':'Demonstrationsdaten wurden zurückgesetzt',
+  'toast.report':'Zustandsveränderung an Pflegefachkräfte gemeldet','toast.team':'Notfallteam wurde alarmiert','toast.forbidden':'Diese Aufgabe erfordert eine Pflegefachkraft.',
+  'toast.again':'Patient ruft erneut: Zimmer {r} · {topic}',
+  'emg.text':'NOTFALL – Zimmer {r} – {topic}','emg.show':'Anzeigen',
+  'bell.title':'Neue Rufe','bell.none':'Keine neuen Rufe.','bell.read':'Alle als gelesen markieren','bell.support':'Unterstützung angefordert',
+  'my.title':'Meine Aufgaben','my.empty':'Sie haben aktuell keine übernommenen Aufgaben.','my.support':'Unterstützungsanfragen an Sie','my.done':'Heute von mir erledigt','my.noneDone':'Heute noch keine erledigten Aufgaben.',
+  'stats.title':'Stationsstatistik','per.today':'Heute','per.week':'Diese Woche','per.month':'Dieser Monat',
+  'k.total':'Patientenrufe gesamt','k.resp':'Ø Reaktionszeit','k.proc':'Ø Bearbeitungszeit','k.open':'Offene Aufgaben','k.done':'Erledigte Aufgaben','k.sos':'Notfallrufe',
+  'ch.urg':'Dringlichkeit der Patientenrufe','ch.top':'Häufigste Patientenanliegen','ch.dist':'Aufgabenverteilung','ch.trend':'Entwicklung der Reaktionszeiten',
+  'ch.fk':'Pflegefachkräfte','ch.hk':'Pflegehilfskräfte','ch.calls':'Rufe','ch.tasks':'Aufgaben','ch.min':'Min.','ch.nodata':'Noch keine Daten für diesen Zeitraum.',
+  'ch.trendSub.today':'Ø Minuten bis zur Übernahme je Stunde','ch.trendSub.week':'Ø Minuten bis zur Übernahme je Tag','ch.trendSub.month':'Ø Minuten bis zur Übernahme je Tag',
+  'stats.note':'Automatisch berechnet aus den Demonstrationsdaten. Reaktionszeit = Ruf bis Übernahme · Bearbeitungszeit = Übernahme bis Erledigung.',
+  'prof.title':'Profil','prof.as':'Angemeldet als (fiktive Person)','prof.views':'Ansicht wechseln','prof.settings':'Einstellungen',
+  'prof.sound':'Signalton bei Notfällen','prof.vibe':'Vibration bei Notfällen','prof.sync':'Datenhaltung & Synchronisierung',
+  'prof.reset':'Demonstrationsdaten zurücksetzen','prof.resetQ':'Alle Patientenrufe und Änderungen werden auf die Beispieldaten zurückgesetzt. Fortfahren?',
+  'prof.perm':'Berechtigungen dieser Rolle','perm.fk':'Alle Rufe einsehen und übernehmen · Dringlichkeit und Zuständigkeit ändern · delegieren und weiterleiten · Pflegehilfskräfte hinzuziehen · Statistiken einsehen',
+  'perm.hk':'Freigegebene Aufgaben übernehmen und abschließen · Pflegefachkraft oder Notfallteam hinzuziehen · Zustandsveränderungen melden. Keine Änderung von Dringlichkeit oder Zuständigkeit.',
+  'prof.test':'Signalton testen',
+  confirm:'Bestätigen', cancel:'Abbrechen', on:'Ein', off:'Aus',
+  'sync.local':'Lokaler Demonstrationsmodus',
+  'sync.localDesc':'Alle Ansichten nutzen einen gemeinsamen Datenspeicher im Browser. Änderungen werden automatisch zwischen allen Tabs und Fenstern dieses Geräts synchronisiert (z. B. Patientenansicht und Pflegeansicht nebeneinander). Ohne Raum-Code findet keine geräteübergreifende Synchronisierung statt.',
+  'sync.remote':'Geräteübergreifende Demo (experimentell)',
+  'sync.remoteDesc':'Verbindet mehrere Geräte (z. B. zwei Smartphones) über einen gemeinsamen Raum-Code. Die Übertragung läuft über den öffentlichen Nachrichtendienst ntfy.sh – deshalb ausschließlich fiktive Daten verwenden.',
+  'sync.create':'Neuen Raum erstellen','sync.join':'Beitreten','sync.code':'Raum-Code','sync.leave':'Verbindung trennen',
+  'sync.on':'Verbunden · Raum {c}','sync.wait':'Verbinde mit Raum {c} …','sync.err':'Keine Verbindung zu Raum {c} – lokaler Modus aktiv',
+  'sync.createNote':'Beim Erstellen eines Raums werden die Demonstrationsdaten zurückgesetzt. Geben Sie den Code anschließend auf den anderen Geräten ein.',
+  'mode.local':'Lokaler Modus','mode.sync':'Synchronisiert · {c}',
+  'rep.title':'Zustandsveränderung melden','rep.choose':'Was haben Sie beobachtet?','rep.note':'Notiz (optional)','rep.send':'An Pflegefachkraft melden',
+  'obs.atemnot':'Atemnot','obs.sturz':'Sturz','obs.schmerz':'Starke Schmerzen','obs.blutung':'Blutung','obs.verwirrt':'Verwirrtheit','obs.sonst':'Sonstiges',
+  'fwd.title':'Aufgabe weiterleiten','deleg.title':'Aufgabe delegieren','fwd.no':'Für diese Aufgabe nicht freigegeben','fwd.release':'Zurück in offene Aufgaben',
+  'prio.title':'Priorität ändern','prio.note':'Die Einstufung ist ein Vorschlag des Systems und ersetzt keine pflegefachliche Beurteilung. Eine Herabstufung erfolgt nie automatisch.',
+  'qual.title':'Zuständigkeit ändern','qual.note':'Die Zuordnung ist eine Organisationshilfe. Bitte Patientenzustand, Qualifikation, Delegierbarkeit und Stationsstandards berücksichtigen.',
+  'sug':'Systemvorschlag', current:'Aktuell',
+},
+en: {
+  slogan:'The right help, at the right time, from the right person.',
+  demoNote:'Demo mode – school project',
+  notClinical:'Demonstration prototype – not approved for clinical use. All data is fictitious.',
+  'role.patient':'Patient view','role.patient.d':'Request assistance',
+  'role.fk':'Registered nurse','role.fk.d':'Manage patient calls and nursing tasks',
+  'role.hk':'Nursing assistant','role.hk.d':'Take on supporting tasks',
+  'r.fk':'Registered nurse','r.hk':'Nursing assistant',
+  'p.room':'Room {r} · Bed {b}','p.title':'How can we help you?','p.sub':'Please select your request.',
+  'p.active':'{n} active request(s) – view status','p.bell':'The classic nurse call button at your bed can always be used as well.',
+  'p.font':'Text size','p.read':'Read aloud','p.lang':'Deutsch',
+  'c.atemnot':'Shortness of breath','c.schmerzen':'Pain','c.uebelkeit':'Nausea','c.schwindel':'Dizziness',
+  'c.toilette':'Toilet','c.aufstehen':'Getting up','c.essen':'Food & drink','c.fenster':'Open window',
+  'c.lagerung':'Reposition­ing','c.koerperpflege':'Personal care','c.infusion':'IV drip problem','c.verband':'Dressing problem',
+  'c.bettwaesche':'Bed linen','c.sonstiges':'Other',
+  sos:'EMERGENCY – Help now', back:'Back',
+  'pain.title':'How strong is your pain?','pain.scale':'0 = no pain · 10 = worst pain imaginable','pain.none':'none','pain.max':'very strong',
+  'pain.region':'Where does it hurt? (optional)','pain.now':'Request help now','pain.nowHint':'No further questions – send immediately',
+  'pain.send':'Send request','pain.pick':'Please choose a number.',
+  'reg.kopf':'Head','reg.brust':'Chest','reg.bauch':'Abdomen','reg.ruecken':'Back','reg.arme':'Arms','reg.beine':'Legs','reg.op':'Wound / surgical site','reg.andere':'Other area',
+  'food.title':'What would you like?','food.wasser':'Water','food.tee':'Tea','food.essen':'Food','food.hilfe':'Help with eating or drinking',
+  'win.title':'Window','win.sub':'What should we do?','win.auf':'Open window','win.zu':'Close window',
+  'other.title':'What can we do for you?','other.ph':'Briefly describe your request …','other.voice':'Voice input','other.stop':'Stop recording',
+  'other.noVoice':'Voice input is not supported by this browser.','other.send':'Send request','other.empty':'Please type your request or use voice input.',
+  'st.time':'Called at {t}','st.status':'Status',
+  'step.sent':'Request sent','step.seen':'Request has been seen','step.taken':'A staff member has taken over','step.done':'Task completed',
+  'stat.open':'Sent','stat.seen':'Seen','stat.progress':'In progress','stat.done':'Completed',
+  'st.by':'{n} ({r}) is taking care of your request.','st.noEta':'Your request has reached the ward. We will come as soon as possible – we cannot reliably estimate an arrival time.',
+  'st.doneInfo':'Your request has been completed. You can report another request at any time.',
+  'st.sosInfo':'The emergency call was sent with the highest urgency to the entire nursing team.',
+  'st.another':'Report another request','st.again':'Request help again','st.worse':'My condition has gotten worse',
+  'st.againDone':'Your request was sent again.','st.worseDone':'Your message was sent as very urgent.',
+  'st.sent':'Your request has been sent.','st.sosSent':'Emergency call sent. The nursing team was alerted immediately.',
+  'st.others':'Your active requests','st.reminded':'Requested again: {n}×',
+  'pn.seen':'Your request has been seen.','pn.taken':'{n} has taken over your request.','pn.done':'Your request has been completed.',
+  settings:'Settings','set.room':'Room','set.bed':'Bed','set.font':'Text size','set.lang':'Language','set.tts':'Speech output',
+  'set.switch':'Switch view','set.roomNote':'In demo mode, room and bed can be chosen freely.',
+  'font.1':'Normal','font.2':'Large','font.3':'Very large', close:'Close',
+  'topic.atemnot':'Acute shortness of breath','topic.notfall':'Emergency call','topic.brustschmerz':'Acute chest pain','topic.sturz':'Fall',
+  'topic.verschlechtert':'Condition has worsened','topic.zustand':'Change in condition reported',
+  'topic.schmerzen_stark':'Severe pain','topic.schmerzen_sofort':'Pain – immediate help','topic.schmerzen':'Pain',
+  'topic.infusion':'IV drip problem','topic.verband':'Dressing problem','topic.schwindel':'New-onset dizziness','topic.uebelkeit':'Nausea',
+  'topic.toilette':'Toilet assistance','topic.aufstehen':'Help getting up','topic.lagerung':'Repositioning','topic.koerperpflege':'Personal care',
+  'topic.essenhilfe':'Help with eating/drinking','topic.sonstiges':'Other request',
+  'topic.wasser':'Bring water','topic.tee':'Bring tea','topic.essen':'Bring food','topic.fenster_auf':'Open window','topic.fenster_zu':'Close window','topic.bettwaesche':'Change bed linen',
+  'grp.schmerzen':'Pain',
+  u1:'Very urgent', u2:'Urgent', u3:'Soon', u4:'Low', 'u4.long':'Low urgency',
+  'u1.ex':'e.g. acute breathlessness, chest pain, emergency call, fall','u2.ex':'e.g. severe pain, IV problem, dizziness, bleeding dressing',
+  'u3.ex':'e.g. toilet, getting up, repositioning, personal care','u4.ex':'e.g. window, water, bed linen, service tasks',
+  'q.fk':'Registered nurse required','q.both':'Nurse or suitable nursing assistant','q.hk':'Nursing assistant sufficient',
+  'q.fk.ex':'Assessment of breathlessness, pain, IV lines, wounds, deterioration','q.both.ex':'Toilet, mobilisation, repositioning, personal care, eating',
+  'q.hk.ex':'Window, drinks, bed linen, personal items',
+  's.sub':'Ward 2 · Task management','s.open':'Open','s.progress':'In progress','s.done':'Done',
+  'f.all':'All','f.fk':'Nurse','f.hk':'Assistant',
+  'f.hkHint':'Showing tasks released for nursing assistants. Very urgent calls and emergencies always stay visible.',
+  'f.sosHint':'Very urgent calls and emergencies are never hidden by the role filter.',
+  'nav.overview':'Overview','nav.tasks':'Tasks','nav.stats':'Statistics','nav.profile':'Profile',
+  'ago.now':'Just now','ago.min':'{n} min ago','ago.h':'{n} h ago','ago.d':'{n} d ago',
+  'a.take':'Take task','a.done':'Mark as done','a.forward':'Forward task','a.callFk':'Call registered nurse','a.callHk':'Call nursing assistant',
+  'a.prio':'Change priority','a.qual':'Change responsibility','a.delegate':'Delegate','a.team':'Alert emergency team','a.report':'Report change in condition','a.support':'Offer support',
+  't.doneLabel':'Task completed','t.byAt':'by {n} · {t}','t.progress':'In progress','t.onlyFk':'Can only be taken by a registered nurse',
+  'b.unanswered':'Unanswered','b.long':'Long wait · {n} min','b.again':'Called again {n}×','b.supFk':'Nurse requested','b.supHk':'Assistant requested',
+  'b.supAcc':'Support: {n}','b.team':'Emergency team alerted','b.sos':'Emergency button','b.changed':'Manually adjusted',
+  'd.pain':'Pain level {n}/10','d.region':'Area: {r}','d.via':'reported by {n}','d.ref':'related to: {r}','d.obs':'Observation: {r}',
+  history:'History',
+  'h.created':'Call created','h.taken':'Taken by {n}','h.done':'Completed by {n}','h.prio':'Priority {a} → {b} ({n})','h.qual':'Responsibility changed ({n})',
+  'h.fwd':'Forwarded to {to} ({n})','h.release':'Released ({n})','h.support':'{r} requested ({n})','h.supAcc':'Support offered ({n})',
+  'h.again':'Patient called again','h.team':'Emergency team alerted ({n})','h.deleg':'Delegated to {to} ({n})',
+  empty:'No tasks for this filter selection.',
+  'toast.new':'New call: Room {r} · {topic}','toast.taken':'Task taken','toast.already':'This task has already been taken by {n}.',
+  'toast.done':'Task marked as done','toast.fwd':'Task forwarded to {n}','toast.release':'Task released',
+  'toast.support':'{r} has been called','toast.supportReq':'Support requested: Room {r} · {topic}','toast.supAcc':'Support offered',
+  'toast.prio':'Priority changed','toast.qual':'Responsibility changed','toast.reset':'Demo data has been reset',
+  'toast.report':'Change in condition reported to registered nurses','toast.team':'Emergency team has been alerted','toast.forbidden':'This task requires a registered nurse.',
+  'toast.again':'Patient calling again: Room {r} · {topic}',
+  'emg.text':'EMERGENCY – Room {r} – {topic}','emg.show':'Show',
+  'bell.title':'New calls','bell.none':'No new calls.','bell.read':'Mark all as read','bell.support':'Support requested',
+  'my.title':'My tasks','my.empty':'You currently have no tasks assigned.','my.support':'Support requests for you','my.done':'Completed by me today','my.noneDone':'No completed tasks yet today.',
+  'stats.title':'Ward statistics','per.today':'Today','per.week':'This week','per.month':'This month',
+  'k.total':'Total patient calls','k.resp':'Avg. response time','k.proc':'Avg. handling time','k.open':'Open tasks','k.done':'Completed tasks','k.sos':'Emergency calls',
+  'ch.urg':'Urgency of patient calls','ch.top':'Most frequent requests','ch.dist':'Task distribution','ch.trend':'Response time trend',
+  'ch.fk':'Registered nurses','ch.hk':'Nursing assistants','ch.calls':'calls','ch.tasks':'tasks','ch.min':'min','ch.nodata':'No data for this period yet.',
+  'ch.trendSub.today':'Avg. minutes until takeover per hour','ch.trendSub.week':'Avg. minutes until takeover per day','ch.trendSub.month':'Avg. minutes until takeover per day',
+  'stats.note':'Calculated automatically from the demo data. Response time = call to takeover · Handling time = takeover to completion.',
+  'prof.title':'Profile','prof.as':'Signed in as (fictitious person)','prof.views':'Switch view','prof.settings':'Settings',
+  'prof.sound':'Alert sound for emergencies','prof.vibe':'Vibration for emergencies','prof.sync':'Data storage & synchronisation',
+  'prof.reset':'Reset demo data','prof.resetQ':'All patient calls and changes will be reset to the sample data. Continue?',
+  'prof.perm':'Permissions of this role','perm.fk':'View and take all calls · change urgency and responsibility · delegate and forward · call nursing assistants · view statistics',
+  'perm.hk':'Take and complete released tasks · call a registered nurse or emergency team · report changes in condition. No changes to urgency or responsibility.',
+  'prof.test':'Test alert sound',
+  confirm:'Confirm', cancel:'Cancel', on:'On', off:'Off',
+  'sync.local':'Local demo mode',
+  'sync.localDesc':'All views share one data store in the browser. Changes sync automatically between all tabs and windows on this device (e.g. patient view and staff view side by side). Without a room code there is no cross-device sync.',
+  'sync.remote':'Cross-device demo (experimental)',
+  'sync.remoteDesc':'Connects several devices (e.g. two smartphones) via a shared room code. Data is relayed via the public messaging service ntfy.sh – use fictitious data only.',
+  'sync.create':'Create new room','sync.join':'Join','sync.code':'Room code','sync.leave':'Disconnect',
+  'sync.on':'Connected · room {c}','sync.wait':'Connecting to room {c} …','sync.err':'No connection to room {c} – local mode active',
+  'sync.createNote':'Creating a room resets the demo data. Then enter the code on the other devices.',
+  'mode.local':'Local mode','mode.sync':'Synced · {c}',
+  'rep.title':'Report change in condition','rep.choose':'What did you observe?','rep.note':'Note (optional)','rep.send':'Report to registered nurse',
+  'obs.atemnot':'Shortness of breath','obs.sturz':'Fall','obs.schmerz':'Severe pain','obs.blutung':'Bleeding','obs.verwirrt':'Confusion','obs.sonst':'Other',
+  'fwd.title':'Forward task','deleg.title':'Delegate task','fwd.no':'Not released for this task','fwd.release':'Back to open tasks',
+  'prio.title':'Change priority','prio.note':'The rating is a system suggestion and does not replace a professional nursing assessment. Calls are never downgraded automatically.',
+  'qual.title':'Change responsibility','qual.note':'The assignment is an organisational aid. Consider patient condition, qualification, delegability and ward standards.',
+  'sug':'System suggestion', current:'Current',
+}};
+function t(k, v) {
+  let s = (I18N[prefs.lang] || I18N.de)[k];
+  if (s == null) s = I18N.de[k];
+  if (s == null) s = k;
+  if (v) s = s.replace(/\{(\w+)\}/g, (m, x) => (v[x] != null ? v[x] : m));
+  return s;
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plain = s => String(s).replace(/­/g, '');
+
+/* ---------- Fachliche Stammdaten ---------- */
+const URG = {1:'#DC2626', 2:'#EA580C', 3:'#B58B00', 4:'#16A34A'};
+const LONG = {1:2, 2:5, 3:10, 4:20};            // Minuten bis „lange Wartezeit“
+const QUAL = {fk:{icon:'stethoscope', cls:'q-fk'}, both:{icon:'users', cls:'q-both'}, hk:{icon:'handHeart', cls:'q-hk'}};
+const STAFF = [
+  {name:'Anna Weber', role:'fk'}, {name:'Jonas Klein', role:'fk'}, {name:'Miriam Hoffmann', role:'fk'},
+  {name:'Tom Becker', role:'hk'}, {name:'Lea Schmidt', role:'hk'}
+];
+// Vorschläge für Dringlichkeit (u) und Qualifikation (q) je Anliegen
+const TOPICS = {
+  atemnot:{u:1,q:'fk',icon:'wind'}, notfall:{u:1,q:'fk',icon:'siren'}, brustschmerz:{u:1,q:'fk',icon:'activity'}, sturz:{u:1,q:'fk',icon:'alert'},
+  verschlechtert:{u:1,q:'fk',icon:'trendDown'}, zustand:{u:2,q:'fk',icon:'heartPulse'},
+  schmerzen_stark:{u:2,q:'fk',icon:'activity'}, schmerzen_sofort:{u:2,q:'fk',icon:'activity'}, schmerzen:{u:3,q:'fk',icon:'activity'},
+  infusion:{u:2,q:'fk',icon:'infusion'}, verband:{u:2,q:'fk',icon:'bandage'}, schwindel:{u:2,q:'fk',icon:'rotate'}, uebelkeit:{u:3,q:'fk',icon:'stomach'},
+  toilette:{u:3,q:'both',icon:'toilet'}, aufstehen:{u:3,q:'both',icon:'walk'}, lagerung:{u:3,q:'both',icon:'bed'},
+  koerperpflege:{u:3,q:'both',icon:'droplets'}, essenhilfe:{u:3,q:'both',icon:'utensils'}, sonstiges:{u:3,q:'both',icon:'message'},
+  wasser:{u:4,q:'hk',icon:'glass'}, tee:{u:4,q:'hk',icon:'coffee'}, essen:{u:4,q:'hk',icon:'utensils'},
+  fenster_auf:{u:4,q:'hk',icon:'windowOpen'}, fenster_zu:{u:4,q:'hk',icon:'window'}, bettwaesche:{u:4,q:'hk',icon:'bedDouble'},
+};
+// Verbindliche Reihenfolge der Patientenschaltflächen (2 Spalten: links/rechts)
+const TILES = [
+  ['atemnot','wind'],['schmerzen','activity'],['uebelkeit','stomach'],['schwindel','rotate'],
+  ['toilette','toilet'],['aufstehen','walk'],['essen','foodDrink'],['fenster','window'],
+  ['lagerung','bed'],['koerperpflege','droplets'],['infusion','infusion'],['verband','bandage'],
+  ['bettwaesche','bedDouble'],['sonstiges','message']
+];
+const REGIONS = ['kopf','brust','bauch','ruecken','arme','beine','op','andere'];
+
+/* ---------- Geräte-Einstellungen & Tab-Sitzung ---------- */
+let prefs = loadPrefs();
+function loadPrefs() {
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); } catch (e) {}
+  return Object.assign({lang:'de', scale:1, tts:false, sound:true, vibe:true, room:204, bed:1, sync:null}, p);
+}
+function savePrefs() { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); applyPrefs(); }
+function applyPrefs() {
+  document.documentElement.style.setProperty('--scale', prefs.scale);
+  document.documentElement.lang = prefs.lang;
+}
+let sess = {};
+try { sess = JSON.parse(sessionStorage.getItem(SESS_KEY) || '{}'); } catch (e) {}
+sess = Object.assign({fkName:'Anna Weber', hkName:'Tom Becker', bellSeen:0, rf:{}, sf:{}, period:'today'}, sess);
+function saveSess() { sessionStorage.setItem(SESS_KEY, JSON.stringify(sess)); }
+
+/* ---------- Gemeinsame Datenhaltung ---------- */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function dayStart(ts) { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function makeTask(o) {
+  const d = TOPICS[o.topic];
+  const created = o.createdAt || Date.now();
+  return {
+    id:o.id || newId(), room:o.room, bed:o.bed, topic:o.topic, detail:o.detail || {},
+    u:o.u || d.u, q:o.q || d.q, sugU:o.u || d.u, sugQ:o.q || d.q,
+    createdAt:created, seenAt:null, takenAt:null, doneAt:null, staff:null, staffRole:null,
+    status:'open', emergency:!!o.emergency, reminders:0, support:null, team:null,
+    hist:[{k:'created', at:created}], updatedAt:created
+  };
+}
+
+/* Beispieldaten – deterministisch aus dem Rücksetz-Zeitpunkt erzeugt */
+function seedState(at) {
+  const mk = (i, room, bed, topic, ago, extra) => {
+    const tk = makeTask({id:at.toString(36) + '-s' + i, room, bed, topic, createdAt:at - ago * MIN});
+    tk.updatedAt = at;
+    return Object.assign(tk, extra || {});
+  };
+  const done = (i, room, bed, topic, ago, resp, dur, staff, role, extra) => {
+    const tk = mk(i, room, bed, topic, ago, extra);
+    tk.seenAt = tk.createdAt + 20000; tk.takenAt = tk.createdAt + resp * MIN; tk.doneAt = tk.takenAt + dur * MIN;
+    tk.staff = staff; tk.staffRole = role; tk.status = 'done';
+    tk.hist.push({k:'taken', n:staff, at:tk.takenAt}, {k:'done', n:staff, at:tk.doneAt});
+    return tk;
+  };
+  const tasks = [
+    mk(1, 208, 1, 'atemnot', 1),
+    mk(2, 203, 2, 'schmerzen_stark', 4, {detail:{pain:8, region:'ruecken'}}),
+    mk(3, 206, 1, 'toilette', 7),
+    mk(4, 209, 2, 'lagerung', 3),
+    mk(5, 201, 1, 'wasser', 9),
+    mk(6, 204, 2, 'fenster_auf', 2),
+    done(7, 202, 1, 'wasser', 165, 6, 4, 'Tom Becker', 'hk'),
+    done(8, 205, 2, 'toilette', 140, 4, 9, 'Lea Schmidt', 'hk'),
+    done(9, 207, 1, 'schmerzen_stark', 118, 2, 11, 'Anna Weber', 'fk', {detail:{pain:7, region:'bauch'}}),
+    done(10, 210, 2, 'fenster_zu', 96, 8, 2, 'Tom Becker', 'hk'),
+    done(11, 202, 2, 'lagerung', 72, 5, 12, 'Jonas Klein', 'fk'),
+  ];
+  return {v:1, resetAt:at, tasks};
+}
+
+/* Historische Demonstrationsdaten für die Statistik (vergangene Tage, nicht gespeichert) */
+let HIST = [], HIST_AT = null;
+function getHistory() {
+  if (HIST_AT === state.resetAt) return HIST;
+  const rnd = mulberry32(Math.floor(state.resetAt / 1000));
+  const pool = [['atemnot',3],['schmerzen_stark',6],['schmerzen',5],['infusion',5],['schwindel',4],['verband',3],['uebelkeit',3],
+    ['toilette',12],['aufstehen',8],['lagerung',9],['koerperpflege',6],['essenhilfe',3],['wasser',10],['tee',5],['fenster_auf',6],['fenster_zu',3],['bettwaesche',5],['notfall',1],['sturz',1]];
+  const total = pool.reduce((s, p) => s + p[1], 0);
+  const pick = () => { let r = rnd() * total; for (const p of pool) { r -= p[1]; if (r <= 0) return p[0]; } return 'wasser'; };
+  const respRange = {1:[0.4,2], 2:[1.5,6], 3:[3,11], 4:[5,18]};
+  const out = [], base = dayStart(state.resetAt);
+  for (let d = 1; d <= 40; d++) {
+    const ds = base - d * 86400000;
+    const n = 7 + Math.floor(rnd() * 9);
+    for (let i = 0; i < n; i++) {
+      const topic = pick(), def = TOPICS[topic];
+      const created = ds + (6 + rnd() * 16) * 3600000;
+      const r = respRange[def.u];
+      const trend = 1 + d / 45;                                    // leichte Verbesserung über die Zeit
+      const resp = (r[0] + rnd() * (r[1] - r[0])) * trend;
+      const dur = 3 + rnd() * 17;
+      let role = 'fk';
+      if (def.q === 'hk') role = rnd() < .8 ? 'hk' : 'fk';
+      if (def.q === 'both') role = rnd() < .55 ? 'hk' : 'fk';
+      out.push({id:'h' + d + '-' + i, topic, u:def.u, q:def.q, createdAt:created, takenAt:created + resp * MIN, doneAt:created + (resp + dur) * MIN,
+        status:'done', staffRole:role, emergency:topic === 'notfall'});
+    }
+  }
+  HIST = out; HIST_AT = state.resetAt;
+  return HIST;
+}
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STATE_KEY));
+    if (s && s.v === 1 && Array.isArray(s.tasks)) return s;
+  } catch (e) {}
+  const s = seedState(Date.now());
+  localStorage.setItem(STATE_KEY, JSON.stringify(s));
+  return s;
+}
+function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
+let state = loadState();
+
+/* Jede Änderung: frischen Stand lesen → ändern → speichern → (optional) an andere Geräte senden */
+function mutate(fn) {
+  state = loadState();
+  const touched = [];
+  const touch = tk => { tk.updatedAt = Date.now(); if (tk.hist.length > 10) tk.hist = tk.hist.slice(-10); if (!touched.includes(tk)) touched.push(tk); };
+  const res = fn(state, touch);
+  saveState();
+  touched.forEach(tk => Sync.publish({k:'up', epoch:state.resetAt, task:tk}));
+  knownIds = new Set(state.tasks.map(x => x.id));
+  render();
+  return res;
+}
+function findTask(id) { return state.tasks.find(x => x.id === id); }
+function liveTasks() { const ts = dayStart(Date.now()); return state.tasks.filter(x => x.status !== 'done' || x.doneAt >= ts); }
+
+/* ---------- Geräteübergreifende Synchronisierung (optional, experimentell) ---------- */
+const Sync = {
+  es:null, status:'off',
+  topic() { return 'priocare-demo-' + String(prefs.sync.code).toLowerCase().replace(/[^a-z0-9]/g, ''); },
+  start() {
+    this.stop();
+    if (!prefs.sync || typeof EventSource === 'undefined') return;
+    this.status = 'wait';
+    try {
+      this.es = new EventSource('https://ntfy.sh/' + this.topic() + '/sse?since=12h');
+      this.es.onopen = () => { this.status = 'on'; refreshSyncUi(); };
+      this.es.onerror = () => { this.status = 'err'; refreshSyncUi(); };
+      this.es.onmessage = e => {
+        try { const m = JSON.parse(e.data); if (m.event && m.event !== 'message') return; this.apply(JSON.parse(m.message)); } catch (err) {}
+      };
+    } catch (e) { this.status = 'err'; }
+  },
+  stop() { if (this.es) this.es.close(); this.es = null; this.status = 'off'; },
+  publish(msg) {
+    if (!prefs.sync) return;
+    msg.from = CLIENT;
+    fetch('https://ntfy.sh/' + this.topic(), {method:'POST', body:JSON.stringify(msg)}).catch(() => { this.status = 'err'; refreshSyncUi(); });
+  },
+  apply(msg) {
+    let st = loadState(), changed = false;
+    if (msg.k === 'reset') {
+      if (msg.at > st.resetAt) { st = seedState(msg.at); changed = true; }
+    } else if (msg.k === 'up' && msg.task) {
+      if (msg.epoch < st.resetAt) return;
+      if (msg.epoch > st.resetAt) { st = seedState(msg.epoch); changed = true; }
+      if (mergeTask(st, msg.task)) changed = true;
+    }
+    if (changed) { const prev = state; state = st; saveState(); afterExternal(prev); }
+  }
+};
+function mergeTask(st, r) {
+  const i = st.tasks.findIndex(x => x.id === r.id);
+  if (i < 0) { st.tasks.push(r); return true; }
+  const l = st.tasks[i];
+  // Doppelte Übernahme verhindern: bei Konflikt gewinnt die frühere Übernahme
+  if (l.takenAt && r.takenAt && l.takenAt !== r.takenAt && l.staff !== r.staff && l.status !== 'open' && r.status !== 'open') {
+    if (r.takenAt < l.takenAt) { st.tasks[i] = r; return true; }
+    return false;
+  }
+  if (r.updatedAt > l.updatedAt) { st.tasks[i] = r; return true; }
+  return false;
+}
+function refreshSyncUi() {
+  const el = document.getElementById('sync-status');
+  if (el) el.outerHTML = syncStatusHtml();
+  const chip = document.getElementById('mode-chip');
+  if (chip) chip.outerHTML = modeChip();
+}
+function syncStatusHtml() {
+  if (!prefs.sync) return `<span id="sync-status" class="status-dot"><i></i>${t('mode.local')}</span>`;
+  const c = esc(prefs.sync.code);
+  const m = {on:['ok', t('sync.on', {c})], wait:['wait', t('sync.wait', {c})], err:['err', t('sync.err', {c})], off:['wait', t('sync.wait', {c})]}[Sync.status];
+  return `<span id="sync-status" class="status-dot ${m[0]}"><i></i>${m[1]}</span>`;
+}
+function modeChip() {
+  return prefs.sync
+    ? `<span id="mode-chip" class="mode-chip on">${icon('wifi', 14)}<span class="dot"></span>${t('mode.sync', {c:esc(prefs.sync.code)})}</span>`
+    : `<span id="mode-chip" class="mode-chip">${icon('monitor', 14)}${t('mode.local')}</span>`;
+}
+
+/* ---------- Hilfsfunktionen ---------- */
+function fmtTime(ts) { return new Date(ts).toLocaleTimeString(prefs.lang === 'en' ? 'en-GB' : 'de-DE', {hour:'2-digit', minute:'2-digit'}); }
+function ago(ts) {
+  const m = Math.floor((Date.now() - ts) / MIN);
+  if (m < 1) return t('ago.now');
+  if (m < 60) return t('ago.min', {n:m});
+  const h = Math.floor(m / 60);
+  if (h < 24) return t('ago.h', {n:h});
+  return t('ago.d', {n:Math.floor(h / 24)});
+}
+function fmtNum(n, d = 1) { return n.toLocaleString(prefs.lang === 'en' ? 'en-GB' : 'de-DE', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+function topicLabel(tk) { return t('topic.' + tk.topic); }
+function detailText(tk) {
+  const d = tk.detail || {}, parts = [];
+  if (d.pain != null) parts.push(t('d.pain', {n:d.pain}));
+  if (d.region) parts.push(t('d.region', {r:t('reg.' + d.region)}));
+  if (d.obs) parts.push(t('d.obs', {r:t('obs.' + d.obs)}));
+  if (d.ref) parts.push(t('d.ref', {r:t('topic.' + d.ref)}));
+  if (d.via) parts.push(t('d.via', {n:d.via}));
+  let s = esc(parts.join(' · '));
+  if (d.text) s += (s ? ' · ' : '') + '„' + esc(d.text) + '“';
+  return s;
+}
+function initials(n) { return n.split(' ').map(x => x[0]).join('').slice(0, 2); }
+function me(role) { return {name: role === 'fk' ? sess.fkName : sess.hkName, role}; }
+function staffRoleOf(name) { const s = STAFF.find(x => x.name === name); return s ? s.role : 'fk'; }
+function urgPill(u) { return `<span class="urg" style="color:${URG[u]};background:${URG[u]}14"><i style="background:${URG[u]}"></i>${t('u' + u)}</span>`; }
+function qualLine(q) { return `<div class="t-qual ${QUAL[q].cls}">${icon(QUAL[q].icon, 18)}<span>${t('q.' + q)}</span></div>`; }
+function sortTasks(list) {
+  const g = {open:0, progress:1, done:2};
+  return list.slice().sort((a, b) => g[a.status] - g[b.status] || (a.status === 'done' ? b.doneAt - a.doneAt : (a.u - b.u || a.createdAt - b.createdAt)));
+}
+
+/* ---------- Ton, Vibration, Sprache ---------- */
+let audioCtx = null;
+function unlockAudio() {
+  try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {}
+}
+function alarm() {
+  if (prefs.vibe && navigator.vibrate) { try { navigator.vibrate([300, 120, 300, 120, 300]); } catch (e) {} }
+  if (!prefs.sound || !audioCtx) return;
+  try {
+    const t0 = audioCtx.currentTime;
+    [0, .32, .64].forEach((off, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = i % 2 ? 660 : 880;
+      g.gain.setValueAtTime(0.0001, t0 + off); g.gain.exponentialRampToValueAtTime(0.25, t0 + off + .02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + .26);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t0 + off); o.stop(t0 + off + .28);
+    });
+  } catch (e) {}
+}
+function speak(text) {
+  if (!prefs.tts || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(plain(text));
+    u.lang = prefs.lang === 'en' ? 'en-GB' : 'de-DE'; u.rate = .95;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ---------- Toasts & Modale ---------- */
+function toast(msg, kind = 'ok', ic = 'checkCircle') {
+  const root = document.getElementById('toast-root');
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.innerHTML = icon(ic, 20) + '<span>' + esc(plain(msg)) + '</span>';
+  root.appendChild(el);
+  while (root.children.length > 3) root.firstChild.remove();
+  setTimeout(() => el.remove(), 4200);
+}
+let modalOpen = false, lastFocus = null;
+function openModal(html, label) {
+  lastFocus = document.activeElement;
+  document.getElementById('modal-root').innerHTML =
+    `<div class="backdrop" data-act="closeModal"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(label || '')}">${html}</div></div>`;
+  modalOpen = true;
+  const f = document.querySelector('.modal button, .modal select, .modal input, .modal textarea');
+  if (f) f.focus();
+}
+function closeModal() {
+  document.getElementById('modal-root').innerHTML = ''; modalOpen = false;
+  if (pendingRender) { pendingRender = false; render(); }
+  if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
+}
+function modalHead(title) { return `<div class="modal-h"><h2>${title}</h2><button class="x-btn" data-act="closeModal" aria-label="${t('close')}">${icon('x', 20)}</button></div>`; }
+
+/* =====================================================================
+   ROUTING & RENDERING
+   ===================================================================== */
+function route() {
+  const h = location.hash.replace(/^#\/?/, '').split('/');
+  return {view:h[0] || 'home', tab:h[1] || 'overview'};
+}
+function go(hash) { if (location.hash !== hash) location.hash = hash; else render(); }
+const app = document.getElementById('app');
+let pendingRender = false;
+
+function render() {
+  applyPrefs();
+  const r = route();
+  if (r.view === 'patient') renderPatient();
+  else if (r.view === 'fachkraft' || r.view === 'hilfskraft') renderStaff(r.view === 'fachkraft' ? 'fk' : 'hk', r.tab);
+  else renderHome();
+}
+/* Externe Änderungen (anderer Tab / anderes Gerät) */
+function requestRender() {
+  const a = document.activeElement;
+  if (modalOpen || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { pendingRender = true; return; }
+  render();
+}
+document.addEventListener('focusout', () => setTimeout(() => {
+  const a = document.activeElement;
+  if (pendingRender && !modalOpen && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { pendingRender = false; render(); }
+}, 50));
+
+/* ---------- Startbildschirm ---------- */
+function renderHome() {
+  document.body.className = 'theme-home';
+  const card = (hash, ic, k) => `
+    <button class="role-card" data-act="go" data-to="${hash}">
+      <span class="role-ic">${icon(ic, 30)}</span>
+      <span class="role-txt"><b>${t('role.' + k)}</b><span>${t('role.' + k + '.d')}</span></span>
+      <span class="role-arrow">${icon('chevronRight', 22)}</span>
+    </button>`;
+  app.innerHTML = `
+  <div class="home">
+    <div class="home-bar">
+      <button class="mini-btn" data-act="lang" aria-label="${t('set.lang')}">${icon('globe', 16)}${prefs.lang === 'de' ? 'English' : 'Deutsch'}</button>
+    </div>
+    <div class="home-top">
+      <div class="logo-mark">${logoMark(84)}</div>
+      <h1>PrioCare</h1>
+      <p class="slogan">${t('slogan')}</p>
+    </div>
+    <nav class="role-list" aria-label="Rollenauswahl">
+      ${card('#/patient', 'bedPatient', 'patient')}
+      ${card('#/fachkraft', 'stethoscope', 'fk')}
+      ${card('#/hilfskraft', 'handHeart', 'hk')}
+    </nav>
+    <footer class="home-foot">
+      ${modeChip()}
+      <span>${t('demoNote')}</span>
+    </footer>
+  </div>`;
+}
+
+/* ---------- Patientenansicht ---------- */
+const pState = {screen:'grid', taskId:null, pain:null, region:null, text:''};
+let recog = null;
+function myActive() {
+  return state.tasks.filter(x => x.room == prefs.room && x.bed == prefs.bed && x.status !== 'done').sort((a, b) => b.createdAt - a.createdAt);
+}
+function renderPatient() {
+  document.body.className = 'theme-patient';
+  const active = myActive();
+  let body = '';
+  if (pState.screen === 'pain') body = patientPain();
+  else if (pState.screen === 'food') body = patientFood();
+  else if (pState.screen === 'window') body = patientWindow();
+  else if (pState.screen === 'other') body = patientOther();
+  else if (pState.screen === 'status') body = patientStatus(active);
+  else body = patientGrid(active);
+  app.innerHTML = `
+  <div class="p-wrap">
+    <header class="p-head">
+      ${logo('light', 38)}
+      <button class="p-room" data-act="pSettings" aria-label="${t('settings')}">${icon('bed', 18)}${t('p.room', {r:prefs.room, b:prefs.bed})}</button>
+    </header>
+    <div class="p-tools" role="toolbar" aria-label="${t('settings')}">
+      <button class="p-tool" data-act="font" aria-label="${t('set.font')}">${icon('type', 18)}${t('p.font')} ${prefs.scale > 1 ? '+' + Math.round((prefs.scale - 1) * 100) + '%' : 'A+'}</button>
+      <button class="p-tool" data-act="tts" aria-pressed="${prefs.tts}">${icon('volume', 18)}${t('p.read')}</button>
+      <button class="p-tool" data-act="lang">${icon('globe', 18)}${t('p.lang')}</button>
+      <button class="p-tool" data-act="pSettings">${icon('sliders', 18)}${t('settings')}</button>
+    </div>
+    <main>${body}</main>
+  </div>
+  <div class="sos-bar"><button class="sos" data-act="sos">${icon('siren', 32)}<span>${t('sos')}</span></button></div>`;
+  if (pState.screen === 'other') {
+    const ta = document.getElementById('p-text');
+    if (ta) ta.value = pState.text;
+  }
+}
+function patientGrid(active) {
+  return `
+    <h1 class="p-title">${t('p.title')}</h1>
+    <p class="p-sub">${t('p.sub')}</p>
+    ${active.length ? `<button class="p-active" data-act="pStatus">${icon('clock', 22)}<span>${t('p.active', {n:active.length})}</span>${icon('chevronRight', 20)}</button>` : ''}
+    <div class="tiles">
+      ${TILES.map(([k, ic]) => `<button class="tile" data-act="tile" data-k="${k}">${icon(ic, 34)}<span>${t('c.' + k)}</span></button>`).join('')}
+    </div>
+    <p class="p-foot">${icon('info', 16)}<span>${t('p.bell')} ${t('notClinical')}</span></p>`;
+}
+function backBtn() { return `<button class="p-back" data-act="pBack">${icon('chevronLeft', 20)}${t('back')}</button>`; }
+function patientPain() {
+  const nums = Array.from({length:11}, (_, i) => `<button class="${pState.pain === i ? 'on' : ''}" data-act="painVal" data-v="${i}" aria-pressed="${pState.pain === i}">${i}</button>`).join('');
+  const regs = REGIONS.map(r => `<button class="${pState.region === r ? 'on' : ''}" data-act="painReg" data-v="${r}" aria-pressed="${pState.region === r}">${t('reg.' + r)}</button>`).join('');
+  return `${backBtn()}
+    <h1 class="p-title">${t('c.schmerzen')}</h1>
+    <button class="p-now" data-act="painNow">${icon('zap', 30)}<span>${t('pain.now')}<small>${t('pain.nowHint')}</small></span></button>
+    <section class="p-card">
+      <h2>${t('pain.title')}</h2>
+      <p class="p-hint">${t('pain.scale')}</p>
+      <div class="scale" role="group" aria-label="${t('pain.title')}">${nums}</div>
+      <div class="scale-legend"><span>0 · ${t('pain.none')}</span><span>10 · ${t('pain.max')}</span></div>
+      <h3>${t('pain.region')}</h3>
+      <div class="regions">${regs}</div>
+      <button class="p-send" data-act="painSend" ${pState.pain == null ? 'disabled' : ''}>${icon('check', 22)}${t('pain.send')}</button>
+    </section>`;
+}
+function patientFood() {
+  return `${backBtn()}
+    <h1 class="p-title">${t('food.title')}</h1>
+    <p class="p-sub">${t('c.essen')}</p>
+    <div class="choice-grid">
+      <button class="tile" data-act="send" data-topic="wasser">${icon('glass', 34)}<span>${t('food.wasser')}</span></button>
+      <button class="tile" data-act="send" data-topic="tee">${icon('coffee', 34)}<span>${t('food.tee')}</span></button>
+      <button class="tile" data-act="send" data-topic="essen">${icon('utensils', 34)}<span>${t('food.essen')}</span></button>
+      <button class="tile" data-act="send" data-topic="essenhilfe">${icon('handHeart', 34)}<span>${t('food.hilfe')}</span></button>
+    </div>`;
+}
+function patientWindow() {
+  return `${backBtn()}
+    <h1 class="p-title">${t('win.title')}</h1>
+    <p class="p-sub">${t('win.sub')}</p>
+    <div class="choice-grid">
+      <button class="tile" data-act="send" data-topic="fenster_auf">${icon('windowOpen', 34)}<span>${t('win.auf')}</span></button>
+      <button class="tile" data-act="send" data-topic="fenster_zu">${icon('window', 34)}<span>${t('win.zu')}</span></button>
+    </div>`;
+}
+function patientOther() {
+  const hasVoice = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  return `${backBtn()}
+    <h1 class="p-title">${t('other.title')}</h1>
+    <section class="p-card">
+      <label class="sr" for="p-text">${t('other.title')}</label>
+      <textarea id="p-text" class="p-text" maxlength="300" placeholder="${t('other.ph')}"></textarea>
+      ${hasVoice ? `<button class="voice-btn ${recog ? 'rec' : ''}" data-act="voice">${icon('mic', 22)}${recog ? t('other.stop') : t('other.voice')}</button>`
+                 : `<p class="p-hint" style="margin-top:10px">${icon('info', 16, 'style="display:inline;vertical-align:-3px"')} ${t('other.noVoice')}</p>`}
+      <button class="p-send" data-act="otherSend">${icon('check', 22)}${t('other.send')}</button>
+    </section>`;
+}
+function stepsHtml(tk) {
+  const steps = [['sent', tk.createdAt], ['seen', tk.seenAt], ['taken', tk.takenAt], ['done', tk.doneAt]];
+  let cur = steps.findIndex(s => !s[1]);
+  return `<ol class="steps">${steps.map((s, i) => {
+    const cls = s[1] ? 'done' : (i === cur ? 'cur' : 'pend');
+    const dot = s[1] ? icon('check', 18) : (i + 1);
+    return `<li class="step ${cls}"><span class="step-dot">${dot}</span><span class="step-txt"><b>${t('step.' + s[0])}</b>${s[1] ? `<small>${fmtTime(s[1])}</small>` : ''}</span></li>`;
+  }).join('')}</ol>`;
+}
+function patientStatusOf(tk) {
+  if (tk.status === 'done') return ['done', 'var(--green)', '#F0FDF4'];
+  if (tk.status === 'progress') return ['progress', 'var(--blue)', '#EFF6FF'];
+  if (tk.seenAt) return ['seen', 'var(--teal)', '#F0FDFA'];
+  return ['open', 'var(--teal)', '#F0FDFA'];
+}
+function patientStatus(active) {
+  let tk = pState.taskId && findTask(pState.taskId);
+  if (!tk || (tk.room != prefs.room || tk.bed != prefs.bed)) tk = active[0];
+  if (!tk) { pState.screen = 'grid'; return patientGrid(active); }
+  const [sk, col, bg] = patientStatusOf(tk);
+  let info;
+  if (tk.status === 'done') info = t('st.doneInfo');
+  else if (tk.status === 'progress') info = t('st.by', {n:esc(tk.staff), r:t('r.' + (tk.staffRole || 'fk'))});
+  else if (tk.emergency) info = t('st.sosInfo') + ' ' + t('st.noEta');
+  else info = t('st.noEta');
+  const others = active.filter(x => x.id !== tk.id);
+  const d = detailText(tk);
+  return `
+    <h1 class="p-title">${t('st.status')}</h1>
+    <section class="p-card" aria-live="polite">
+      <div class="st-head">
+        <span class="st-ic" style="${tk.u === 1 ? 'background:#FEF2F2;color:var(--sos)' : ''}">${icon(TOPICS[tk.topic].icon, 30)}</span>
+        <div>
+          <h2>${topicLabel(tk)}</h2>
+          ${d ? `<div class="st-time">${d}</div>` : ''}
+          <div class="st-time">${t('st.time', {t:fmtTime(tk.createdAt)})}</div>
+          <span class="st-pill" style="color:${col};background:${bg}">${tk.status === 'done' ? icon('checkCircle', 16) : icon('clock', 16)}${t('stat.' + sk)}</span>
+          ${tk.reminders ? `<span class="st-pill" style="background:#F1F5F9;color:var(--primary);margin-left:6px">${t('st.reminded', {n:tk.reminders})}</span>` : ''}
+        </div>
+      </div>
+      ${stepsHtml(tk)}
+      <div class="st-info">${icon(tk.status === 'done' ? 'checkCircle' : 'info', 20)}<span>${info}</span></div>
+    </section>
+    <div class="st-actions">
+      <button class="st-btn" data-act="pAnother">${icon('plus', 24)}${t('st.another')}</button>
+      ${tk.status !== 'done' ? `<button class="st-btn" data-act="pAgain" data-id="${tk.id}">${icon('repeat', 24)}${t('st.again')}</button>` : ''}
+      <button class="st-btn worse" data-act="pWorse" data-id="${tk.id}">${icon('trendDown', 24)}${t('st.worse')}</button>
+    </div>
+    ${others.length ? `<div class="sec-label">${t('st.others')}</div><div class="mini-list">${others.map(o => `
+      <button class="mini-item" data-act="pShow" data-id="${o.id}">${icon(TOPICS[o.topic].icon, 20)}<span>${topicLabel(o)}<br><small>${fmtTime(o.createdAt)} · ${t('stat.' + patientStatusOf(o)[0])}</small></span>${icon('chevronRight', 18)}</button>`).join('')}</div>` : ''}
+    <p class="p-foot">${icon('info', 16)}<span>${t('p.bell')}</span></p>`;
+}
+
+/* Patientenruf anlegen (mit Vorschlag für Dringlichkeit & Qualifikation) */
+function createCall(topic, detail, opts) {
+  opts = opts || {};
+  const id = mutate((s, touch) => {
+    const room = prefs.room, bed = prefs.bed;
+    if (!opts.forceNew && !(detail && detail.text)) {
+      const ex = s.tasks.find(x => x.room == room && x.bed == bed && x.topic === topic && x.status !== 'done');
+      if (ex) {                                     // gleiches Anliegen bereits offen → als erneuten Ruf werten
+        ex.reminders = (ex.reminders || 0) + 1; ex.remindedAt = Date.now();
+        ex.hist.push({k:'again', at:Date.now()}); touch(ex);
+        return ex.id;
+      }
+    }
+    const tk = makeTask({room, bed, topic, detail, u:opts.u, emergency:topic === 'notfall'});
+    s.tasks.push(tk); touch(tk);
+    return tk.id;
+  });
+  pState.taskId = id; pState.screen = 'status'; pState.pain = null; pState.region = null; pState.text = '';
+  window.scrollTo(0, 0);
+  render();
+  return id;
+}
+
+/* ---------- Pflegepersonal ---------- */
+let bellOpen = false;
+function visibleFor(tk, role, rf) {
+  if (tk.u === 1 && tk.status !== 'done') return true;           // Notfälle nie durch Rollenfilter ausblenden
+  if (rf === 'fk') return tk.q === 'fk' || tk.q === 'both';
+  if (rf === 'hk') return tk.q === 'hk' || tk.q === 'both';
+  return true;
+}
+function roleFilter(role) { return sess.rf[role] || (role === 'hk' ? 'hk' : 'all'); }
+function statusFilter(role) { return sess.sf[role] || ['open', 'progress']; }
+function newCallsFor(role) {
+  const rf = role === 'hk' ? 'hk' : 'all';
+  const calls = state.tasks.filter(x => x.status === 'open' && x.createdAt > sess.bellSeen && visibleFor(x, role, rf));
+  const sup = state.tasks.filter(x => x.support && x.support.role === role && !x.support.acc && x.status !== 'done' && x.support.at > sess.bellSeen);
+  return {calls, sup};
+}
+function renderStaff(role, tab) {
+  document.body.className = 'theme-staff';
+  const m = me(role);
+  const nc = newCallsFor(role);
+  const badge = nc.calls.length + nc.sup.length;
+  const crit = state.tasks.filter(x => x.u === 1 && x.status === 'open').sort((a, b) => a.createdAt - b.createdAt);
+  const banners = crit.slice(0, 2).map(x => `
+    <button class="emg" data-act="focusTask" data-id="${x.id}" role="alert">${icon('siren', 24)}<span>${t('emg.text', {r:x.room, topic:topicLabel(x)})}${x.team ? ' · ' + t('b.team') : ''}</span><small>${t('emg.show')}</small></button>`).join('');
+  const navItem = (k, ic) => `<button class="nav-it ${tab === k ? 'on' : ''}" data-act="go" data-to="#/${role === 'fk' ? 'fachkraft' : 'hilfskraft'}/${k}" ${tab === k ? 'aria-current="page"' : ''}>${icon(ic, 24)}<span>${t('nav.' + k)}</span></button>`;
+  let content;
+  if (tab === 'tasks') content = staffMyTasks(role);
+  else if (tab === 'stats') content = staffStats();
+  else if (tab === 'profile') content = staffProfile(role);
+  else content = staffOverview(role);
+  app.innerHTML = `
+  <div class="s-top">
+    ${banners}
+    <header class="s-head">
+      <div>
+        ${logo('light', 40)}
+        <div class="s-sub">${t('s.sub')}</div>
+      </div>
+      <div class="s-head-r">
+        <button class="head-btn" data-act="bell" aria-label="${t('bell.title')}: ${badge}">${icon('bell', 22)}${badge ? `<span class="badge-count">${badge}</span>` : ''}</button>
+        <button class="head-btn av" data-act="go" data-to="#/${role === 'fk' ? 'fachkraft' : 'hilfskraft'}/profile" aria-label="${t('nav.profile')}: ${esc(m.name)}" title="${esc(m.name)} · ${t('r.' + role)}">${icon('user', 22)}</button>
+      </div>
+    </header>
+  </div>
+  <div class="s-body">
+    <nav class="s-nav" aria-label="Navigation">
+      <div class="nav-role"><b style="color:var(--primary);font-size:.875rem">${esc(m.name)}</b><br>${t('r.' + role)}</div>
+      ${navItem('overview', 'dashboard')}${navItem('tasks', 'clipboard')}${navItem('stats', 'barChart')}${navItem('profile', 'user')}
+    </nav>
+    <main class="s-main" id="s-main">${content}</main>
+  </div>`;
+  // „Wahrgenommen“: angezeigte offene Rufe als gesehen markieren
+  const unseen = [...document.querySelectorAll('.task[data-unseen="1"]')].map(e => e.dataset.id);
+  if (unseen.length) setTimeout(() => mutate((s, touch) => { unseen.forEach(id => { const x = s.tasks.find(y => y.id === id); if (x && !x.seenAt) { x.seenAt = Date.now(); touch(x); } }); }), 400);
+}
+
+function staffOverview(role) {
+  const rf = roleFilter(role), sf = statusFilter(role);
+  const live = liveTasks();
+  const cnt = {open:0, progress:0, done:0};
+  live.forEach(x => cnt[x.status]++);
+  const list = sortTasks(live.filter(x => sf.includes(x.status) && visibleFor(x, role, rf)));
+  const roleChip = k => `<button class="chip ${rf === k ? 'on' : ''}" data-act="rf" data-v="${k}" aria-pressed="${rf === k}">${t('f.' + k)}</button>`;
+  const stChip = k => `<button class="chip sm ${sf.includes(k) ? 'on' : ''}" data-act="sf" data-v="${k}" aria-pressed="${sf.includes(k)}">${t('s.' + k)} <span class="cnt">${cnt[k]}</span></button>`;
+  return `
+    <h1 class="sr">${t('nav.overview')}</h1>
+    <section class="stats3" aria-label="${t('nav.stats')}">
+      <div class="stat"><div class="stat-l">${t('s.open')}</div><div class="stat-n" style="color:var(--primary)">${cnt.open}</div></div>
+      <div class="stat"><div class="stat-l">${t('s.progress')}</div><div class="stat-n" style="color:var(--blue)">${cnt.progress}</div></div>
+      <div class="stat"><div class="stat-l">${t('s.done')}</div><div class="stat-n" style="color:var(--green)">${cnt.done}</div></div>
+    </section>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Rollenfilter">${roleChip('all')}${roleChip('fk')}${roleChip('hk')}</div>
+      <div class="seg" role="group" aria-label="Statusfilter">${stChip('open')}${stChip('progress')}${stChip('done')}</div>
+    </div>
+    <p class="hint">${icon('shield', 16)}<span>${rf === 'hk' && role === 'hk' ? t('f.hkHint') : t('f.sosHint')}</span></p>
+    <div class="list">${list.length ? list.map(x => taskCard(x, role)).join('') : `<div class="empty">${icon('checkCircle', 32)}${t('empty')}</div>`}</div>`;
+}
+
+function taskCard(tk, role) {
+  const m = me(role);
+  const col = URG[tk.u];
+  const waitMin = Math.floor((Date.now() - tk.createdAt) / MIN);
+  const overdue = tk.status === 'open' && waitMin >= LONG[tk.u];
+  const pills = [];
+  if (tk.emergency) pills.push(`<span class="pill red">${icon('siren', 14)}${t('b.sos')}</span>`);
+  if (tk.status === 'open' && !tk.takenAt) pills.push(`<span class="pill ${tk.u === 1 ? 'red' : 'warn'}">${icon('bell', 14)}${t('b.unanswered')}</span>`);
+  if (overdue) pills.push(`<span class="pill" style="background:${col}14;color:${col}">${icon('clock', 14)}${t('b.long', {n:waitMin})}</span>`);
+  if (tk.reminders && tk.status !== 'done') pills.push(`<span class="pill red">${icon('repeat', 14)}${t('b.again', {n:tk.reminders})}</span>`);
+  if (tk.support && tk.status !== 'done') pills.push(tk.support.acc
+    ? `<span class="pill teal">${icon('userCheck', 14)}${t('b.supAcc', {n:esc(tk.support.acc)})}</span>`
+    : `<span class="pill blue">${icon('userPlus', 14)}${t(tk.support.role === 'fk' ? 'b.supFk' : 'b.supHk')} · ${esc(tk.support.by)}</span>`);
+  if (tk.team && tk.status !== 'done') pills.push(`<span class="pill red">${icon('alert', 14)}${t('b.team')}</span>`);
+  if (tk.u !== tk.sugU || tk.q !== tk.sugQ) pills.push(`<span class="pill">${icon('flag', 14)}${t('b.changed')}</span>`);
+
+  const canTake = !(role === 'hk' && tk.q === 'fk');
+  const fk = role === 'fk';
+  const b = (act, ic, label, cls = '') => `<button class="btn-sm ${cls}" data-act="${act}" data-id="${tk.id}">${icon(ic, 16)}${label}</button>`;
+  const supportBtn = tk.support && tk.support.role === role && !tk.support.acc && tk.staff !== m.name && tk.status !== 'done'
+    ? b('supAcc', 'userCheck', t('a.support')) : '';
+  const teamBtn = tk.u === 1 && !tk.team && tk.status !== 'done' ? b('team', 'siren', t('a.team'), 'alert') : '';
+  let actions = '';
+  if (tk.status === 'open') {
+    if (canTake) actions += `<button class="btn-take" data-act="take" data-id="${tk.id}">${icon('userCheck', 20)}${t('a.take')}</button>`;
+    else actions += `<p class="only-fk">${icon('info', 16)}${t('t.onlyFk')}</p><button class="btn-take" data-act="callFk" data-id="${tk.id}" ${tk.support && tk.support.role === 'fk' ? 'disabled' : ''}>${icon('userPlus', 20)}${t('a.callFk')}</button>`;
+    const row = [];
+    if (fk) { row.push(b('prio', 'flag', t('a.prio')), b('qual', 'users', t('a.qual')), b('delegate', 'forward', t('a.delegate'))); }
+    else { if (canTake && !(tk.support && tk.support.role === 'fk')) row.push(b('callFk', 'userPlus', t('a.callFk'))); row.push(b('report', 'heartPulse', t('a.report'))); }
+    if (teamBtn) row.unshift(teamBtn);
+    if (supportBtn) row.unshift(supportBtn);
+    actions += `<div class="act-row">${row.join('')}</div>`;
+  } else if (tk.status === 'progress') {
+    actions += `<div class="inprog"><span class="dotb"></span>${t('t.progress')}<small>· ${esc(tk.staff)} (${t('r.' + tk.staffRole)})</small></div>`;
+    const row = [];
+    if (tk.staff === m.name) {
+      actions = `<div class="inprog" style="margin-bottom:8px"><span class="dotb"></span>${t('t.progress')}<small>· ${esc(tk.staff)} (${t('r.' + tk.staffRole)})</small></div>
+        <button class="btn-main" data-act="done" data-id="${tk.id}">${icon('check', 20)}${t('a.done')}</button>`;
+      row.push(b('forward', 'forward', t('a.forward')));
+      if (fk) row.push(b('callHk', 'userPlus', t('a.callHk')));
+      else row.push(b('callFk', 'userPlus', t('a.callFk')), b('report', 'heartPulse', t('a.report')));
+    } else if (!fk) {
+      row.push(b('report', 'heartPulse', t('a.report')));
+    }
+    if (fk) row.push(b('prio', 'flag', t('a.prio')), b('qual', 'users', t('a.qual')));
+    if (teamBtn) row.unshift(teamBtn);
+    if (supportBtn) row.unshift(supportBtn);
+    if (row.length) actions += `<div class="act-row">${row.join('')}</div>`;
+  } else {
+    actions = `<div class="done-line">${icon('checkCircle', 20)}${t('t.doneLabel')}<small>· ${t('t.byAt', {n:esc(tk.staff), t:fmtTime(tk.doneAt)})}</small></div>`;
+  }
+  const hist = tk.hist.slice().reverse().map(h => `<li>${fmtTime(h.at)} – ${histText(h)}</li>`).join('');
+  const d = detailText(tk);
+  return `
+  <article class="task ${overdue ? 'overdue' : ''} ${tk.u === 1 && tk.status !== 'done' ? 'crit' : ''} ${tk.status === 'done' ? 'isdone' : ''}" id="task-${tk.id}" data-id="${tk.id}" data-unseen="${tk.status === 'open' && !tk.seenAt ? 1 : 0}" style="--uc:${col}">
+    <span class="bar" style="background:${col}" aria-hidden="true"></span>
+    <div>
+      <div class="t-top">
+        <div class="t-meta">${t('p.room', {r:tk.room, b:tk.bed})} · <span data-ago="${tk.createdAt}">${ago(tk.createdAt)}</span></div>
+        ${urgPill(tk.u)}
+      </div>
+      <div class="t-title">${topicLabel(tk)}</div>
+      ${d ? `<p class="t-detail">${d}</p>` : ''}
+      ${qualLine(tk.q)}
+      ${pills.length ? `<div class="pills">${pills.join('')}</div>` : ''}
+    </div>
+    <div class="t-actions">
+      ${actions}
+      <details class="hist"><summary>${icon('history', 14)}${t('history')}</summary><ul>${hist}</ul></details>
+    </div>
+  </article>`;
+}
+function histText(h) {
+  switch (h.k) {
+    case 'created': return t('h.created');
+    case 'taken': return t('h.taken', {n:esc(h.n)});
+    case 'done': return t('h.done', {n:esc(h.n)});
+    case 'prio': return t('h.prio', {a:t('u' + h.a), b:t('u' + h.b), n:esc(h.n)});
+    case 'qual': return t('h.qual', {n:esc(h.n)}) + ': ' + t('q.' + h.b);
+    case 'fwd': return t('h.fwd', {to:esc(h.to), n:esc(h.n)});
+    case 'deleg': return t('h.deleg', {to:esc(h.to), n:esc(h.n)});
+    case 'release': return t('h.release', {n:esc(h.n)});
+    case 'support': return t('h.support', {r:t('r.' + h.r), n:esc(h.n)});
+    case 'supAcc': return t('h.supAcc', {n:esc(h.n)});
+    case 'again': return t('h.again');
+    case 'team': return t('h.team', {n:esc(h.n)});
+  }
+  return '';
+}
+
+function staffMyTasks(role) {
+  const m = me(role), ts = dayStart(Date.now());
+  const mine = sortTasks(state.tasks.filter(x => x.status === 'progress' && x.staff === m.name));
+  const sup = sortTasks(state.tasks.filter(x => x.support && x.support.role === role && !x.support.acc && x.status !== 'done' && x.staff !== m.name));
+  const done = sortTasks(state.tasks.filter(x => x.status === 'done' && x.staff === m.name && x.doneAt >= ts));
+  const emptyBox = txt => `<div class="empty">${icon('clipboard', 30)}${txt}</div>`;
+  return `
+    <h1 class="page-title">${t('my.title')}</h1>
+    <div class="list">${mine.length ? mine.map(x => taskCard(x, role)).join('') : emptyBox(t('my.empty'))}</div>
+    ${sup.length ? `<h2 class="h2">${t('my.support')}</h2><div class="list">${sup.map(x => taskCard(x, role)).join('')}</div>` : ''}
+    <h2 class="h2">${t('my.done')}</h2>
+    <div class="list">${done.length ? done.map(x => taskCard(x, role)).join('') : emptyBox(t('my.noneDone'))}</div>`;
+}
+
+/* ---------- Statistik ---------- */
+function periodStart(p) {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  if (p === 'week') d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  if (p === 'month') d.setDate(1);
+  return d.getTime();
+}
+const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+function staffStats() {
+  const p = sess.period || 'today';
+  const start = periodStart(p);
+  const all = getHistory().concat(state.tasks).filter(x => x.createdAt >= start && x.createdAt <= Date.now());
+  const resp = all.filter(x => x.takenAt).map(x => (x.takenAt - x.createdAt) / MIN);
+  const proc = all.filter(x => x.doneAt && x.takenAt).map(x => (x.doneAt - x.takenAt) / MIN);
+  const open = all.filter(x => x.status !== 'done').length;
+  const done = all.filter(x => x.status === 'done').length;
+  const sos = all.filter(x => x.emergency || x.u === 1).length;
+  const kpi = (ic, l, v, unit = '') => `<div class="kpi"><div class="kpi-l">${icon(ic, 16)}${l}</div><div class="kpi-n">${v}${unit ? `<small>${unit}</small>` : ''}</div></div>`;
+  const ra = avg(resp), pa = avg(proc);
+
+  // Dringlichkeit
+  const byU = [1, 2, 3, 4].map(u => ({value:all.filter(x => x.u === u).length, color:URG[u], label:t('u' + u)}));
+  // Häufigste Anliegen
+  const grp = {};
+  all.forEach(x => { const k = /^schmerzen/.test(x.topic) ? 'grp.schmerzen' : 'topic.' + x.topic; grp[k] = (grp[k] || 0) + 1; });
+  const top = Object.entries(grp).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const topMax = top.length ? top[0][1] : 1;
+  // Verteilung
+  const taken = all.filter(x => x.takenAt && x.staffRole);
+  const dist = [{value:taken.filter(x => x.staffRole === 'fk').length, color:'#16374B', label:t('ch.fk')},
+                {value:taken.filter(x => x.staffRole === 'hk').length, color:'#0D9488', label:t('ch.hk')}];
+  // Trend
+  let pts = [];
+  if (p === 'today') {
+    const h0 = 6, h1 = Math.max(new Date().getHours(), 12);
+    for (let h = h0; h <= h1; h++) {
+      const s = start + h * 3600000;
+      pts.push({l:String(h).padStart(2, '0'), v:avg(all.filter(x => x.takenAt && x.createdAt >= s && x.createdAt < s + 3600000).map(x => (x.takenAt - x.createdAt) / MIN))});
+    }
+  } else {
+    const days = p === 'week' ? 7 : new Date(new Date(start).getFullYear(), new Date(start).getMonth() + 1, 0).getDate();
+    const wd = prefs.lang === 'en' ? ['Mo','Tu','We','Th','Fr','Sa','Su'] : ['Mo','Di','Mi','Do','Fr','Sa','So'];
+    for (let i = 0; i < days; i++) {
+      const s = new Date(start); s.setDate(s.getDate() + i); const st = s.getTime();
+      const e = new Date(st); e.setDate(e.getDate() + 1);
+      const v = st > Date.now() ? null : avg(all.filter(x => x.takenAt && x.createdAt >= st && x.createdAt < e.getTime()).map(x => (x.takenAt - x.createdAt) / MIN));
+      pts.push({l:p === 'week' ? wd[i] : String(i + 1), v});
+    }
+  }
+  const perBtn = k => `<button class="chip ${p === k ? 'on' : ''}" data-act="period" data-v="${k}" aria-pressed="${p === k}">${t('per.' + k)}</button>`;
+  return `
+    <h1 class="page-title">${t('stats.title')}</h1>
+    <div class="seg" role="group" aria-label="Zeitraum">${perBtn('today')}${perBtn('week')}${perBtn('month')}</div>
+    <section class="kpis">
+      ${kpi('bell', t('k.total'), all.length)}
+      ${kpi('clock', t('k.resp'), ra == null ? '–' : fmtNum(ra), ra == null ? '' : t('ch.min'))}
+      ${kpi('history', t('k.proc'), pa == null ? '–' : fmtNum(pa), pa == null ? '' : t('ch.min'))}
+      ${kpi('clipboard', t('k.open'), `<span style="color:var(--primary)">${open}</span>`)}
+      ${kpi('checkCircle', t('k.done'), `<span style="color:var(--green)">${done}</span>`)}
+      ${kpi('siren', t('k.sos'), `<span style="color:var(--u1)">${sos}</span>`)}
+    </section>
+    <section class="charts">
+      <div class="chart"><h3>${t('ch.urg')}</h3>${donut(byU, t('ch.calls'))}</div>
+      <div class="chart"><h3>${t('ch.dist')}</h3>${donut(dist, t('ch.tasks'))}</div>
+      <div class="chart"><h3>${t('ch.top')}</h3>${top.length ? `<div class="bars">${top.map(([k, v], i) => `
+        <div class="bar-row"><span title="${esc(t(k))}">${t(k)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(4, v / topMax * 100)}%;background:${i % 2 ? '#0D9488' : '#16374B'}"></div></div><b>${v}</b></div>`).join('')}</div>` : `<p class="nodata">${t('ch.nodata')}</p>`}</div>
+      <div class="chart line"><h3>${t('ch.trend')}</h3><p class="small" style="margin:-6px 0 8px">${t('ch.trendSub.' + p)}</p>${lineChart(pts)}</div>
+    </section>
+    <p class="chart-note">${icon('info', 14, 'style="display:inline;vertical-align:-2px"')} ${t('stats.note')}</p>`;
+}
+function donut(segs, unit) {
+  const total = segs.reduce((s, x) => s + x.value, 0);
+  if (!total) return `<p class="nodata">${t('ch.nodata')}</p>`;
+  const r = 52, C = 2 * Math.PI * r;
+  let off = 0;
+  const arcs = segs.filter(s => s.value).map(s => {
+    const len = s.value / total * C;
+    const el = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${s.color}" stroke-width="22" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)"/>`;
+    off += len; return el;
+  }).join('');
+  const aria = segs.map(s => `${s.label}: ${s.value}`).join(', ');
+  return `<div class="donut-wrap">
+    <svg viewBox="0 0 150 150" role="img" aria-label="${esc(aria)}"><circle cx="75" cy="75" r="${r}" fill="none" stroke="#F1F5F9" stroke-width="22"/>${arcs}
+      <text x="75" y="73" text-anchor="middle" font-size="26" font-weight="700" fill="#16374B">${total}</text>
+      <text x="75" y="93" text-anchor="middle" font-size="12" fill="#64748B">${esc(unit)}</text></svg>
+    <ul class="legend">${segs.map(s => `<li><i style="background:${s.color}"></i><span>${s.label}</span><b>${s.value}</b><span style="flex:0;color:var(--muted);min-width:42px;text-align:right">${Math.round(s.value / total * 100)} %</span></li>`).join('')}</ul>
+  </div>`;
+}
+function lineChart(pts) {
+  const vals = pts.filter(p => p.v != null).map(p => p.v);
+  if (!vals.length) return `<p class="nodata">${t('ch.nodata')}</p>`;
+  const W = 600, H = 280, L = 48, R = 16, T = 16, B = 38;
+  const maxV = Math.max(5, Math.ceil(Math.max(...vals) / 5) * 5);
+  const x = i => L + (pts.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (pts.length - 1));
+  const y = v => T + (H - T - B) * (1 - v / maxV);
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = maxV * i / 4, yy = y(v);
+    grid += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#E2E8F0" stroke-width="1"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="17" fill="#64748B">${Math.round(v)}</text>`;
+  }
+  const step = Math.ceil(pts.length / 10);
+  const xl = pts.map((p, i) => (i % step === 0 || i === pts.length - 1) ? `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="17" fill="#64748B">${p.l}</text>` : '').join('');
+  let segs = [], cur = [];
+  pts.forEach((p, i) => { if (p.v == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(`${x(i).toFixed(1)},${y(p.v).toFixed(1)}`); });
+  if (cur.length) segs.push(cur);
+  const lines = segs.map(s => `<polyline points="${s.join(' ')}" fill="none" stroke="#0D9488" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  const dots = pts.map((p, i) => p.v == null ? '' : `<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="#fff" stroke="#0D9488" stroke-width="3"><title>${p.l}: ${fmtNum(p.v)} ${t('ch.min')}</title></circle>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('ch.trend'))}"><rect width="${W}" height="${H}" fill="#fff"/>${grid}${xl}${lines}${dots}</svg>`;
+}
+
+/* ---------- Profil & Einstellungen ---------- */
+function switchRow(act, label, val, ic) {
+  return `<div class="row"><span class="lbl">${icon(ic, 18)}${label}</span><button class="switch" role="switch" aria-checked="${val}" aria-label="${label}" data-act="${act}"></button></div>`;
+}
+function fontSeg() {
+  return [1, 1.15, 1.3].map((s, i) => `<button class="chip sm ${prefs.scale === s ? 'on' : ''}" data-act="setFont" data-v="${s}">${t('font.' + (i + 1))}</button>`).join('');
+}
+function langSeg() {
+  return ['de', 'en'].map(l => `<button class="chip sm ${prefs.lang === l ? 'on' : ''}" data-act="setLang" data-v="${l}">${l === 'de' ? 'Deutsch' : 'English'}</button>`).join('');
+}
+function staffProfile(role) {
+  const m = me(role);
+  const names = STAFF.filter(s => s.role === role).map(s => `<option ${s.name === m.name ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+  const vb = (hash, ic, k, on) => `<button class="view-btn ${on ? 'on' : ''}" data-act="go" data-to="${hash}">${icon(ic, 22)}${t('role.' + k)}</button>`;
+  return `
+    <h1 class="page-title">${t('prof.title')}</h1>
+    <section class="card">
+      <div class="prof-head">
+        <div class="avatar">${initials(m.name)}</div>
+        <div style="flex:1">
+          <label class="small" for="staff-name" style="display:block;margin:0 0 4px">${t('prof.as')}</label>
+          <select id="staff-name" class="sel" data-change="staffName" data-role="${role}">${names}</select>
+          <div class="small">${t('r.' + role)} · ${t('s.sub')}</div>
+        </div>
+      </div>
+      <p class="small" style="margin-top:12px"><b>${t('prof.perm')}:</b> ${t('perm.' + role)}</p>
+    </section>
+    <section class="card">
+      <h3>${t('prof.views')}</h3>
+      <div class="view-btns">
+        ${vb('#/patient', 'bedPatient', 'patient', false)}
+        ${vb('#/fachkraft/profile', 'stethoscope', 'fk', role === 'fk')}
+        ${vb('#/hilfskraft/profile', 'handHeart', 'hk', role === 'hk')}
+      </div>
+      <p class="small"><a href="#/" style="color:var(--teal);font-weight:600">${icon('home', 14, 'style="display:inline;vertical-align:-2px"')} Start</a></p>
+    </section>
+    <section class="card">
+      <h3>${t('prof.settings')}</h3>
+      <div class="row"><span class="lbl">${icon('type', 18)}${t('set.font')}</span><div class="seg">${fontSeg()}</div></div>
+      <div class="row"><span class="lbl">${icon('globe', 18)}${t('set.lang')}</span><div class="seg">${langSeg()}</div></div>
+      ${switchRow('toggleSound', t('prof.sound'), prefs.sound, 'bell')}
+      ${switchRow('toggleVibe', t('prof.vibe'), prefs.vibe, 'activity')}
+      <div class="row"><span></span><button class="btn-outline" data-act="testSound">${icon('volume', 18)}${t('prof.test')}</button></div>
+    </section>
+    <section class="card">
+      <h3>${t('prof.sync')}</h3>
+      <div class="row" style="display:block">
+        <div class="lbl" style="margin-bottom:6px">${icon('monitor', 18)}${t('sync.local')}</div>
+        <p class="small">${t('sync.localDesc')}</p>
+      </div>
+      <div class="row" style="display:block">
+        <div class="lbl" style="margin-bottom:6px">${icon('wifi', 18)}${t('sync.remote')}</div>
+        <p class="small">${t('sync.remoteDesc')}</p>
+        <div style="margin-top:10px">${syncStatusHtml()}</div>
+        ${prefs.sync ? `<div class="sync-box"><button class="btn-outline" data-act="syncLeave">${icon('x', 18)}${t('sync.leave')}</button></div>` : `
+        <div class="sync-box">
+          <label class="sr" for="sync-code">${t('sync.code')}</label>
+          <input id="sync-code" class="inp" maxlength="8" placeholder="${t('sync.code')}" autocomplete="off">
+          <button class="btn-outline" data-act="syncJoin">${t('sync.join')}</button>
+          <button class="btn-solid" data-act="syncCreate">${icon('plus', 18)}${t('sync.create')}</button>
+        </div>
+        <p class="small">${t('sync.createNote')}</p>`}
+      </div>
+    </section>
+    <section class="card">
+      <button class="btn-reset" data-act="reset">${icon('undo', 20)}${t('prof.reset')}</button>
+    </section>
+    <div class="disclaimer">${icon('shield', 16, 'style="display:inline;vertical-align:-3px;color:var(--teal)"')}
+      ${t('notClinical')} ${prefs.lang === 'de'
+        ? 'PrioCare ist ein unterstützendes Organisationssystem und ersetzt keine pflegefachliche Beurteilung: keine automatischen Diagnosen, keine eigenständigen Delegationsentscheidungen, keine automatische Herabstufung und keine Unterdrückung von Notfallmeldungen. Die klassische Patientenklingel bleibt als unabhängige Rückfallebene bestehen.'
+        : 'PrioCare is a supporting organisational tool and does not replace professional nursing judgement: no automatic diagnoses, no autonomous delegation decisions, no automatic downgrading and no suppression of emergency alerts. The classic nurse call system remains as an independent fallback.'}
+      <br>${t('demoNote')}
+    </div>`;
+}
+
+/* ---------- Modale (Pflege) ---------- */
+function prioModal(id) {
+  const tk = findTask(id); if (!tk) return;
+  openModal(modalHead(t('prio.title')) + `
+    <p class="small" style="margin:0 0 12px">${t('p.room', {r:tk.room, b:tk.bed})} · <b>${topicLabel(tk)}</b></p>
+    <div class="opt-list">${[1, 2, 3, 4].map(u => `
+      <button class="opt ${tk.u === u ? 'cur' : ''}" data-act="setPrio" data-id="${id}" data-v="${u}">
+        <span class="sw" style="background:${URG[u]}"></span>
+        <span class="grow"><b style="color:${URG[u]}">${t(u === 4 ? 'u4.long' : 'u' + u)}</b><small>${t('u' + u + '.ex')}</small></span>
+        ${tk.u === u ? `<small>${t('current')}</small>` : (tk.sugU === u ? `<small>${t('sug')}</small>` : '')}
+      </button>`).join('')}</div>
+    <p class="small" style="margin-top:12px">${t('prio.note')}</p>`, t('prio.title'));
+}
+function qualModal(id) {
+  const tk = findTask(id); if (!tk) return;
+  openModal(modalHead(t('qual.title')) + `
+    <p class="small" style="margin:0 0 12px">${t('p.room', {r:tk.room, b:tk.bed})} · <b>${topicLabel(tk)}</b></p>
+    <div class="opt-list">${['fk', 'both', 'hk'].map(q => `
+      <button class="opt ${tk.q === q ? 'cur' : ''}" data-act="setQual" data-id="${id}" data-v="${q}">
+        <span class="${QUAL[q].cls}">${icon(QUAL[q].icon, 24)}</span>
+        <span class="grow"><b class="${QUAL[q].cls}">${t('q.' + q)}</b><small>${t('q.' + q + '.ex')}</small></span>
+        ${tk.q === q ? `<small>${t('current')}</small>` : (tk.sugQ === q ? `<small>${t('sug')}</small>` : '')}
+      </button>`).join('')}</div>
+    <p class="small" style="margin-top:12px">${t('qual.note')}</p>`, t('qual.title'));
+}
+function fwdModal(id, role, mode) {
+  const tk = findTask(id); if (!tk) return;
+  const m = me(role);
+  const opts = STAFF.filter(s => s.name !== m.name && s.name !== tk.staff).map(s => {
+    const no = s.role === 'hk' && tk.q === 'fk';
+    return `<button class="opt" data-act="doFwd" data-id="${id}" data-v="${esc(s.name)}" data-mode="${mode}" ${no ? 'disabled' : ''}>
+      <span class="avatar" style="width:40px;height:40px;font-size:.875rem;${s.role === 'hk' ? 'background:#16A34A' : 'background:#16374B'}">${initials(s.name)}</span>
+      <span class="grow"><b>${esc(s.name)}</b><small>${t('r.' + s.role)}${no ? ' · ' + t('fwd.no') : ''}</small></span>${icon('chevronRight', 18)}</button>`;
+  }).join('');
+  openModal(modalHead(t(mode === 'deleg' ? 'deleg.title' : 'fwd.title')) + `
+    <p class="small" style="margin:0 0 12px">${t('p.room', {r:tk.room, b:tk.bed})} · <b>${topicLabel(tk)}</b> · ${t('q.' + tk.q)}</p>
+    <div class="opt-list">${opts}
+      ${mode === 'fwd' ? `<button class="opt" data-act="release" data-id="${id}">${icon('undo', 22)}<span class="grow"><b>${t('fwd.release')}</b></span></button>` : ''}
+    </div>`, t('fwd.title'));
+}
+let repSel = null;
+function reportModal(id) {
+  const tk = findTask(id); if (!tk) return;
+  repSel = null;
+  const obs = ['atemnot', 'sturz', 'schmerz', 'blutung', 'verwirrt', 'sonst'];
+  openModal(modalHead(t('rep.title')) + `
+    <p class="small" style="margin:0 0 12px">${t('p.room', {r:tk.room, b:tk.bed})} · ${topicLabel(tk)}</p>
+    <p style="font-weight:600;margin:0 0 8px">${t('rep.choose')}</p>
+    <div class="seg" id="rep-obs">${obs.map(o => `<button class="chip sm" data-act="repSel" data-v="${o}">${t('obs.' + o)}</button>`).join('')}</div>
+    <label style="display:block;font-weight:600;margin:14px 0 6px" for="rep-note">${t('rep.note')}</label>
+    <textarea id="rep-note" maxlength="200"></textarea>
+    <div class="modal-foot"><button class="btn-outline" data-act="closeModal">${t('cancel')}</button>
+    <button class="btn-solid" data-act="repSend" data-id="${id}" id="rep-send" disabled>${icon('heartPulse', 18)}${t('rep.send')}</button></div>`, t('rep.title'));
+}
+function bellPanel(role) {
+  const nc = newCallsFor(role);
+  const items = sortTasks(nc.calls).map(x => `
+    <button class="bell-it" data-act="focusTask" data-id="${x.id}"><i style="background:${URG[x.u]}"></i><span><b>${topicLabel(x)}</b><small>${t('p.room', {r:x.room, b:x.bed})} · ${ago(x.createdAt)} · ${t('u' + x.u)}</small></span>${icon('chevronRight', 18)}</button>`)
+    .concat(nc.sup.map(x => `
+    <button class="bell-it" data-act="focusTask" data-id="${x.id}"><i style="background:var(--blue)"></i><span><b>${t('bell.support')}: ${topicLabel(x)}</b><small>${t('p.room', {r:x.room, b:x.bed})} · ${esc(x.support.by)}</small></span>${icon('chevronRight', 18)}</button>`)).join('');
+  openModal(modalHead(t('bell.title')) + `<div class="bell-list">${items || `<p class="small">${t('bell.none')}</p>`}</div>
+    ${items ? `<div class="modal-foot"><button class="btn-outline" data-act="bellRead">${icon('check', 18)}${t('bell.read')}</button></div>` : ''}`, t('bell.title'));
+}
+function patientSettings() {
+  const rooms = Array.from({length:10}, (_, i) => 201 + i).map(r => `<option ${prefs.room == r ? 'selected' : ''}>${r}</option>`).join('');
+  openModal(modalHead(t('settings')) + `
+    <div class="row"><label for="ps-room">${icon('home', 18)}${t('set.room')}</label><select id="ps-room" class="sel" data-change="room">${rooms}</select></div>
+    <div class="row"><label for="ps-bed">${icon('bed', 18)}${t('set.bed')}</label><select id="ps-bed" class="sel" data-change="bed"><option ${prefs.bed == 1 ? 'selected' : ''}>1</option><option ${prefs.bed == 2 ? 'selected' : ''}>2</option></select></div>
+    <p class="small" style="margin:0 0 8px">${t('set.roomNote')}</p>
+    <div class="row"><span class="lbl">${icon('type', 18)}${t('set.font')}</span><div class="seg">${fontSeg()}</div></div>
+    <div class="row"><span class="lbl">${icon('globe', 18)}${t('set.lang')}</span><div class="seg">${langSeg()}</div></div>
+    ${switchRow('tts', t('set.tts'), prefs.tts, 'volume')}
+    <div class="row"><span class="lbl">${icon('swap', 18)}${t('set.switch')}</span><button class="btn-outline" data-act="go" data-to="#/">${icon('home', 18)}Start</button></div>
+    <div class="row" style="display:block">${modeChip()}<p class="small">${t('notClinical')}</p></div>`, t('settings'));
+}
+function confirmModal(text, act) {
+  openModal(modalHead(t('confirm')) + `<p>${text}</p>
+    <div class="modal-foot"><button class="btn-outline" data-act="closeModal">${t('cancel')}</button><button class="btn-solid" style="background:var(--u1);border-color:var(--u1)" data-act="${act}">${t('confirm')}</button></div>`, t('confirm'));
+}
+function focusTask(id) {
+  closeModal();
+  const r = route();
+  const role = r.view === 'fachkraft' ? 'fk' : 'hk';
+  const tk = findTask(id);
+  if (tk) {
+    const sf = statusFilter(role);
+    if (!sf.includes(tk.status)) { sess.sf[role] = sf.concat(tk.status); }
+    if (!visibleFor(tk, role, roleFilter(role))) sess.rf[role] = 'all';
+    saveSess();
+  }
+  go('#/' + r.view + '/overview');
+  setTimeout(() => {
+    const el = document.getElementById('task-' + id);
+    if (el) { el.scrollIntoView({block:'center', behavior:'smooth'}); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2500); }
+  }, 60);
+}
+
+/* =====================================================================
+   AKTIONEN
+   ===================================================================== */
+function staffRole() { return route().view === 'fachkraft' ? 'fk' : 'hk'; }
+const ACT = {
+  go: el => { closeModal(); go(el.dataset.to); window.scrollTo(0, 0); },
+  closeModal: () => closeModal(),
+  lang: () => { prefs.lang = prefs.lang === 'de' ? 'en' : 'de'; savePrefs(); render(); },
+  setLang: el => { prefs.lang = el.dataset.v; savePrefs(); render(); if (modalOpen) patientSettings(); },
+  font: () => { const s = [1, 1.15, 1.3]; prefs.scale = s[(s.indexOf(prefs.scale) + 1) % s.length]; savePrefs(); render(); },
+  setFont: el => { prefs.scale = parseFloat(el.dataset.v); savePrefs(); render(); if (modalOpen) patientSettings(); },
+  tts: () => { prefs.tts = !prefs.tts; savePrefs(); if (prefs.tts) speak(t('p.title')); else if ('speechSynthesis' in window) speechSynthesis.cancel(); render(); if (modalOpen) patientSettings(); },
+
+  /* Patient */
+  sos: () => {
+    const ex = myActive().find(x => x.topic === 'notfall');
+    createCall('notfall', {}, {forceNew:!ex});
+    toast(t('st.sosSent'), 'red', 'siren'); speak(t('st.sosSent'));
+  },
+  tile: el => {
+    const k = el.dataset.k;
+    if (k === 'schmerzen') { pState.screen = 'pain'; pState.pain = null; pState.region = null; }
+    else if (k === 'essen') pState.screen = 'food';
+    else if (k === 'fenster') pState.screen = 'window';
+    else if (k === 'sonstiges') { pState.screen = 'other'; pState.text = ''; }
+    else {
+      createCall(k);
+      const msg = k === 'atemnot' ? t('st.worseDone') : t('st.sent');
+      toast(msg, k === 'atemnot' ? 'red' : 'ok'); speak(msg + ' ' + topicLabel(findTask(pState.taskId)));
+      return;
+    }
+    speak(t('c.' + k)); window.scrollTo(0, 0); render();
+  },
+  pBack: () => { stopVoice(); pState.screen = 'grid'; render(); window.scrollTo(0, 0); },
+  pStatus: () => { pState.screen = 'status'; pState.taskId = null; render(); window.scrollTo(0, 0); },
+  pShow: el => { pState.taskId = el.dataset.id; render(); window.scrollTo(0, 0); },
+  pAnother: () => { pState.screen = 'grid'; render(); window.scrollTo(0, 0); },
+  pAgain: el => {
+    mutate((s, touch) => { const x = s.tasks.find(y => y.id === el.dataset.id); if (x && x.status !== 'done') { x.reminders = (x.reminders || 0) + 1; x.remindedAt = Date.now(); x.hist.push({k:'again', at:Date.now()}); touch(x); } });
+    toast(t('st.againDone')); speak(t('st.againDone'));
+  },
+  pWorse: el => {
+    const ref = findTask(el.dataset.id);
+    createCall('verschlechtert', {ref:ref ? ref.topic : null}, {forceNew:true});
+    toast(t('st.worseDone'), 'red', 'alert'); speak(t('st.worseDone'));
+  },
+  painVal: el => { pState.pain = +el.dataset.v; speak(String(pState.pain)); render(); },
+  painReg: el => { pState.region = pState.region === el.dataset.v ? null : el.dataset.v; render(); },
+  painNow: () => { createCall('schmerzen_sofort', {}); toast(t('st.sent')); speak(t('st.sent')); },
+  painSend: () => {
+    if (pState.pain == null) { toast(t('pain.pick'), 'ok', 'info'); return; }
+    const p = pState.pain, reg = pState.region;
+    let topic = p >= 7 ? 'schmerzen_stark' : 'schmerzen';
+    let u = p >= 4 && p < 7 ? 2 : undefined;                         // mittlere Schmerzen: dringend
+    if (reg === 'brust') { topic = 'brustschmerz'; u = undefined; }  // Brustschmerz: sehr dringend
+    createCall(topic, {pain:p, region:reg || undefined}, {u, forceNew:true});
+    toast(t('st.sent')); speak(t('st.sent'));
+  },
+  send: el => { createCall(el.dataset.topic); toast(t('st.sent')); speak(t('st.sent') + ' ' + t('topic.' + el.dataset.topic)); },
+  voice: () => { recog ? stopVoice() : startVoice(); },
+  otherSend: () => {
+    const ta = document.getElementById('p-text');
+    const txt = (ta ? ta.value : pState.text).trim();
+    if (!txt) { toast(t('other.empty'), 'ok', 'info'); speak(t('other.empty')); return; }
+    stopVoice();
+    createCall('sonstiges', {text:txt.slice(0, 300)}, {forceNew:true});
+    toast(t('st.sent')); speak(t('st.sent'));
+  },
+  pSettings: () => patientSettings(),
+
+  /* Pflege */
+  rf: el => { sess.rf[staffRole()] = el.dataset.v; saveSess(); render(); },
+  sf: el => {
+    const role = staffRole(); let sf = statusFilter(role).slice(); const v = el.dataset.v;
+    sf = sf.includes(v) ? sf.filter(x => x !== v) : sf.concat(v);
+    if (!sf.length) sf = [v];
+    sess.sf[role] = sf; saveSess(); render();
+  },
+  take: el => {
+    const role = staffRole(), m = me(role);
+    const res = mutate((s, touch) => {
+      const x = s.tasks.find(y => y.id === el.dataset.id);
+      if (!x) return 'gone';
+      if (x.staff && x.staff !== m.name) return {already:x.staff};
+      if (x.status !== 'open') return 'gone';
+      if (role === 'hk' && x.q === 'fk') return 'forbidden';
+      const now = Date.now();
+      x.status = 'progress'; x.staff = m.name; x.staffRole = role; x.takenAt = now; if (!x.seenAt) x.seenAt = now;
+      x.hist.push({k:'taken', n:m.name, at:now}); touch(x);
+      return 'ok';
+    });
+    if (res === 'ok') toast(t('toast.taken'));
+    else if (res === 'forbidden') toast(t('toast.forbidden'), 'red', 'alert');
+    else if (res && res.already) toast(t('toast.already', {n:res.already}), 'red', 'alert');
+  },
+  done: el => {
+    const m = me(staffRole());
+    mutate((s, touch) => {
+      const x = s.tasks.find(y => y.id === el.dataset.id);
+      if (!x || x.status !== 'progress' || x.staff !== m.name) return;
+      x.status = 'done'; x.doneAt = Date.now(); x.hist.push({k:'done', n:m.name, at:x.doneAt}); touch(x);
+    });
+    toast(t('toast.done'));
+  },
+  prio: el => prioModal(el.dataset.id),
+  qual: el => qualModal(el.dataset.id),
+  setPrio: el => {
+    if (staffRole() !== 'fk') return;
+    const m = me('fk'), v = +el.dataset.v;
+    mutate((s, touch) => { const x = s.tasks.find(y => y.id === el.dataset.id); if (!x || x.u === v) return; x.hist.push({k:'prio', a:x.u, b:v, n:m.name, at:Date.now()}); x.u = v; touch(x); });
+    closeModal(); toast(t('toast.prio'));
+  },
+  setQual: el => {
+    if (staffRole() !== 'fk') return;
+    const m = me('fk'), v = el.dataset.v;
+    mutate((s, touch) => {
+      const x = s.tasks.find(y => y.id === el.dataset.id); if (!x || x.q === v) return;
+      x.hist.push({k:'qual', a:x.q, b:v, n:m.name, at:Date.now()}); x.q = v;
+      if (v === 'fk' && x.status === 'progress' && x.staffRole === 'hk') {      // nicht mehr delegierbar → wieder freigeben
+        x.hist.push({k:'release', n:m.name, at:Date.now()}); x.status = 'open'; x.staff = null; x.staffRole = null; x.takenAt = null;
+      }
+      touch(x);
+    });
+    closeModal(); toast(t('toast.qual'));
+  },
+  forward: el => fwdModal(el.dataset.id, staffRole(), 'fwd'),
+  delegate: el => fwdModal(el.dataset.id, staffRole(), 'deleg'),
+  doFwd: el => {
+    const role = staffRole(), m = me(role), to = el.dataset.v, mode = el.dataset.mode;
+    const toRole = staffRoleOf(to);
+    const res = mutate((s, touch) => {
+      const x = s.tasks.find(y => y.id === el.dataset.id); if (!x || x.status === 'done') return 'gone';
+      if (toRole === 'hk' && x.q === 'fk') return 'forbidden';
+      if (mode === 'deleg' && x.status !== 'open') return {already:x.staff};
+      if (mode === 'fwd' && x.staff !== m.name) return 'gone';
+      const now = Date.now();
+      if (x.status === 'open') { x.status = 'progress'; x.takenAt = now; if (!x.seenAt) x.seenAt = now; }
+      x.staff = to; x.staffRole = toRole;
+      x.hist.push({k:mode === 'deleg' ? 'deleg' : 'fwd', to, n:m.name, at:now}); touch(x);
+      return 'ok';
+    });
+    closeModal();
+    if (res === 'ok') toast(t('toast.fwd', {n:to}));
+    else if (res === 'forbidden') toast(t('toast.forbidden'), 'red', 'alert');
+    else if (res && res.already) toast(t('toast.already', {n:res.already}), 'red', 'alert');
+  },
+  release: el => {
+    const m = me(staffRole());
+    mutate((s, touch) => { const x = s.tasks.find(y => y.id === el.dataset.id); if (!x || x.staff !== m.name) return;
+      x.status = 'open'; x.staff = null; x.staffRole = null; x.takenAt = null; x.hist.push({k:'release', n:m.name, at:Date.now()}); touch(x); });
+    closeModal(); toast(t('toast.release'));
+  },
+  callFk: el => supportReq(el.dataset.id, 'fk'),
+  callHk: el => supportReq(el.dataset.id, 'hk'),
+  supAcc: el => {
+    const m = me(staffRole());
+    mutate((s, touch) => { const x = s.tasks.find(y => y.id === el.dataset.id); if (!x || !x.support || x.support.acc) return;
+      x.support.acc = m.name; x.hist.push({k:'supAcc', n:m.name, at:Date.now()}); touch(x); });
+    toast(t('toast.supAcc'));
+  },
+  team: el => {
+    const m = me(staffRole());
+    mutate((s, touch) => { const x = s.tasks.find(y => y.id === el.dataset.id); if (!x || x.team) return;
+      x.team = {by:m.name, at:Date.now()}; x.hist.push({k:'team', n:m.name, at:Date.now()}); touch(x); });
+    toast(t('toast.team'), 'red', 'siren');
+  },
+  report: el => reportModal(el.dataset.id),
+  repSel: el => {
+    repSel = el.dataset.v;
+    document.querySelectorAll('#rep-obs .chip').forEach(c => c.classList.toggle('on', c.dataset.v === repSel));
+    document.getElementById('rep-send').disabled = false;
+  },
+  repSend: el => {
+    if (!repSel) return;
+    const m = me(staffRole()), src = findTask(el.dataset.id); if (!src) return;
+    const note = (document.getElementById('rep-note').value || '').trim().slice(0, 200);
+    const topic = repSel === 'sturz' ? 'sturz' : 'zustand';
+    const u = ['atemnot', 'sturz', 'blutung'].includes(repSel) ? 1 : 2;
+    mutate((s, touch) => {
+      const tk = makeTask({room:src.room, bed:src.bed, topic, u, q:'fk', detail:{obs:repSel === 'sturz' ? undefined : repSel, via:m.name, text:note || undefined}});
+      s.tasks.push(tk); touch(tk);
+    });
+    closeModal(); toast(t('toast.report'));
+  },
+  bell: () => bellPanel(staffRole()),
+  bellRead: () => { sess.bellSeen = Date.now(); saveSess(); closeModal(); render(); },
+  focusTask: el => { sess.bellSeen = Math.max(sess.bellSeen, findTask(el.dataset.id) ? findTask(el.dataset.id).createdAt : 0); saveSess(); focusTask(el.dataset.id); },
+  period: el => { sess.period = el.dataset.v; saveSess(); render(); },
+  toggleSound: () => { prefs.sound = !prefs.sound; savePrefs(); render(); },
+  toggleVibe: () => { prefs.vibe = !prefs.vibe; savePrefs(); render(); },
+  testSound: () => { unlockAudio(); const s = prefs.sound; prefs.sound = true; alarm(); prefs.sound = s; },
+  reset: () => confirmModal(t('prof.resetQ'), 'doReset'),
+  doReset: () => {
+    const at = Date.now();
+    state = seedState(at); saveState(); knownIds = new Set(state.tasks.map(x => x.id));
+    sess.bellSeen = 0; saveSess();
+    Sync.publish({k:'reset', at});
+    pState.screen = 'grid'; pState.taskId = null;
+    closeModal(); render(); toast(t('toast.reset'));
+  },
+  syncCreate: () => {
+    const code = Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+    prefs.sync = {code}; savePrefs();
+    const at = Date.now();
+    state = seedState(at); saveState(); knownIds = new Set(state.tasks.map(x => x.id));
+    Sync.start(); Sync.publish({k:'reset', at});
+    render();
+  },
+  syncJoin: () => {
+    const v = (document.getElementById('sync-code').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v.length < 3) { document.getElementById('sync-code').focus(); return; }
+    prefs.sync = {code:v}; savePrefs(); Sync.start(); render();
+  },
+  syncLeave: () => { prefs.sync = null; savePrefs(); Sync.stop(); render(); },
+};
+function supportReq(id, toRole) {
+  const role = staffRole(), m = me(role);
+  mutate((s, touch) => { const x = s.tasks.find(y => y.id === id); if (!x || (x.support && x.support.role === toRole && !x.support.acc)) return;
+    x.support = {role:toRole, by:m.name, at:Date.now(), acc:null}; x.hist.push({k:'support', r:toRole, n:m.name, at:Date.now()}); touch(x); });
+  toast(t('toast.support', {r:t('r.' + toRole)}));
+}
+
+/* Spracheingabe (falls vom Browser unterstützt) */
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast(t('other.noVoice'), 'ok', 'info'); return; }
+  const ta = document.getElementById('p-text');
+  pState.text = ta ? ta.value : pState.text;
+  const base = pState.text ? pState.text.trim() + ' ' : '';
+  try {
+    recog = new SR(); recog.lang = prefs.lang === 'en' ? 'en-GB' : 'de-DE'; recog.interimResults = true; recog.continuous = false;
+    recog.onresult = e => {
+      let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript;
+      pState.text = (base + s).slice(0, 300);
+      const el = document.getElementById('p-text'); if (el) el.value = pState.text;
+    };
+    recog.onend = () => { recog = null; if (pState.screen === 'other' && route().view === 'patient') renderVoiceBtn(); };
+    recog.onerror = () => { recog = null; renderVoiceBtn(); };
+    recog.start();
+  } catch (e) { recog = null; }
+  renderVoiceBtn();
+}
+function stopVoice() { if (recog) { try { recog.stop(); } catch (e) {} recog = null; } }
+function renderVoiceBtn() {
+  const b = document.querySelector('[data-act="voice"]');
+  if (b) { b.classList.toggle('rec', !!recog); b.innerHTML = icon('mic', 22) + (recog ? t('other.stop') : t('other.voice')); }
+}
+
+/* Ereignis-Delegation */
+document.addEventListener('click', e => {
+  unlockAudio();
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  if (el.classList.contains('backdrop') && e.target !== el) return;
+  const fn = ACT[el.dataset.act];
+  if (fn) { e.preventDefault(); fn(el); }
+});
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-change]'); if (!el) return;
+  const k = el.dataset.change;
+  if (k === 'staffName') { sess[el.dataset.role + 'Name'] = el.value; saveSess(); render(); }
+  if (k === 'room') { prefs.room = +el.value; savePrefs(); pState.screen = 'grid'; pState.taskId = null; render(); }
+  if (k === 'bed') { prefs.bed = +el.value; savePrefs(); pState.screen = 'grid'; pState.taskId = null; render(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'p-text') pState.text = e.target.value; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen) closeModal(); });
+window.addEventListener('hashchange', () => { closeModal(); stopVoice(); if (route().view === 'patient' && pState.screen !== 'status') pState.screen = 'grid'; render(); });
+
+/* ---------- Benachrichtigungen bei externen Änderungen ---------- */
+let knownIds = new Set(state.tasks.map(x => x.id));
+function afterExternal(prev) {
+  const r = route();
+  const prevMap = new Map(prev.tasks.map(x => [x.id, x]));
+  const isStaff = r.view === 'fachkraft' || r.view === 'hilfskraft';
+  const role = r.view === 'fachkraft' ? 'fk' : 'hk';
+  if (prev.resetAt !== state.resetAt) { knownIds = new Set(state.tasks.map(x => x.id)); requestRender(); return; }
+  let crit = false;
+  state.tasks.forEach(x => {
+    const old = prevMap.get(x.id);
+    if (isStaff) {
+      if (!knownIds.has(x.id) && x.status === 'open' && visibleFor(x, role, role === 'hk' ? 'hk' : 'all')) {
+        toast(t('toast.new', {r:x.room, topic:topicLabel(x)}), x.u === 1 ? 'red' : 'ok', x.u === 1 ? 'siren' : 'bell');
+        if (x.u === 1) crit = true;
+      }
+      if (old && x.support && x.support.role === role && !x.support.acc && (!old.support || old.support.at !== x.support.at)) {
+        toast(t('toast.supportReq', {r:x.room, topic:topicLabel(x)}), 'ok', 'userPlus');
+      }
+      if (old && (x.reminders || 0) > (old.reminders || 0) && x.status !== 'done' && visibleFor(x, role, role === 'hk' ? 'hk' : 'all')) {
+        toast(t('toast.again', {r:x.room, topic:topicLabel(x)}), x.u <= 2 ? 'red' : 'ok', 'repeat');
+        if (x.u === 1) crit = true;
+      }
+    } else if (r.view === 'patient' && old && x.room == prefs.room && x.bed == prefs.bed) {
+      let msg = null;
+      if (x.status === 'done' && old.status !== 'done') msg = t('pn.done');
+      else if (x.status === 'progress' && old.status === 'open') msg = t('pn.taken', {n:x.staff});
+      else if (x.seenAt && !old.seenAt) msg = t('pn.seen');
+      if (msg) { toast(msg, 'ok', 'checkCircle'); speak(msg); }
+    }
+  });
+  if (crit) alarm();
+  knownIds = new Set(state.tasks.map(x => x.id));
+  requestRender();
+}
+window.addEventListener('storage', e => {
+  if (e.key === STATE_KEY) { const prev = state; state = loadState(); afterExternal(prev); }
+  else if (e.key === PREF_KEY) {
+    const oldSync = JSON.stringify(prefs.sync);
+    prefs = loadPrefs();
+    if (JSON.stringify(prefs.sync) !== oldSync) { if (prefs.sync) Sync.start(); else Sync.stop(); }
+    requestRender();
+  }
+});
+
+/* Wartezeiten laufend aktualisieren */
+setInterval(() => {
+  const r = route();
+  if (r.view === 'fachkraft' || r.view === 'hilfskraft') requestRender();
+  else document.querySelectorAll('[data-ago]').forEach(el => { el.textContent = ago(+el.dataset.ago); });
+}, 15000);
+
+/* Start */
+applyPrefs();
+if (prefs.sync) Sync.start();
+render();
+</script>
+</body>
+</html>
