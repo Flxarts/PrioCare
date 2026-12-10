@@ -18,6 +18,6 @@ Erst nach Eingabe des richtigen Passworts wird sie im Browser entschlüsselt. Oh
 2. Nach ca. 1 Minute ist die App unter `https://<benutzername>.github.io/<repository>/` erreichbar.
 
 ## Demonstration
-- **Gleiches Gerät:** Patienten- und Pflegeansicht in zwei Tabs öffnen. Änderungen synchronisieren sich automatisch.
-- **Mehrere Geräte (experimentell):** Profil → „Neuen Raum erstellen“ und den Raum-Code auf den anderen Geräten eingeben (Übertragung über ntfy.sh, nur fiktive Daten).
+- Patienten- und Pflegeansicht in zwei Tabs oder Fenstern nebeneinander öffnen. Änderungen synchronisieren sich automatisch.
+- Alle Daten bleiben im Browser des jeweiligen Geräts, es werden keine Daten an einen Server gesendet.
 - Direktlinks (nach der Anmeldung): `#/patient`, `#/fachkraft`, `#/hilfskraft`
