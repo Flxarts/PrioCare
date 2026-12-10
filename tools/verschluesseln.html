@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>PrioCare – Passwortschutz verwalten</title>
+<style>
+:root{--primary:#16374B;--teal:#0D9488;--bg:#F4F7FA;--muted:#64748B;--border:#E2E8F0;--red:#DC2626;--green:#16A34A}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--primary);line-height:1.5;padding:24px 16px}
+main{max-width:720px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+section{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(22,55,75,.06),0 4px 14px rgba(22,55,75,.06)}
+h2{font-size:20px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 12px;color:var(--muted);font-size:15px}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
+input[type=password],input[type=text],input[type=file]{width:100%;min-height:46px;border:2px solid var(--border);border-radius:12px;padding:10px 12px;font:inherit;background:#fff}
+input:focus{border-color:var(--teal);outline:none}
+button{margin-top:16px;min-height:48px;padding:10px 18px;background:var(--teal);color:#fff;border:none;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+.msg{margin-top:12px;font-weight:600;font-size:15px}
+.ok{color:var(--green)} .bad{color:var(--red)}
+ol{padding-left:20px;color:var(--muted);font-size:15px;margin:0}
+code{background:#F1F5F9;padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>PrioCare – Passwortschutz verwalten</h1>
+  <p class="sub">Alles läuft lokal in diesem Browser. Es wird nichts hochgeladen.</p>
+
+  <section>
+    <h2>1 · Quelltext entschlüsseln</h2>
+    <p>Stellt aus der verschlüsselten <code>index.html</code> die lesbare App-Datei wieder her, zum Bearbeiten oder um das Passwort zu ändern.</p>
+    <label for="d-file">Verschlüsselte index.html</label>
+    <input id="d-file" type="file" accept=".html,text/html">
+    <label for="d-pw">Aktuelles Passwort</label>
+    <input id="d-pw" type="password" autocomplete="current-password">
+    <button id="d-go" type="button">Entschlüsseln &amp; herunterladen</button>
+    <div class="msg" id="d-msg" role="status"></div>
+  </section>
+
+  <section>
+    <h2>2 · App verschlüsseln (neues Passwort)</h2>
+    <p>Erzeugt aus der lesbaren App-Datei eine neue, passwortgeschützte <code>index.html</code>.</p>
+    <label for="e-file">Lesbare App-Datei (z. B. priocare-app.html)</label>
+    <input id="e-file" type="file" accept=".html,text/html">
+    <label for="e-pw">Neues Passwort (mindestens 8 Zeichen)</label>
+    <input id="e-pw" type="password" autocomplete="new-password">
+    <label for="e-pw2">Neues Passwort wiederholen</label>
+    <input id="e-pw2" type="password" autocomplete="new-password">
+    <button id="e-go" type="button">Verschlüsseln &amp; index.html herunterladen</button>
+    <div class="msg" id="e-msg" role="status"></div>
+  </section>
+
+  <section>
+    <h2>Passwort ändern – so geht's</h2>
+    <ol>
+      <li>Bei Schritt 1 die aktuelle <code>index.html</code> und das alte Passwort eingeben → <code>priocare-app.html</code> wird heruntergeladen.</li>
+      <li>Bei Schritt 2 diese Datei und das neue Passwort eingeben → neue <code>index.html</code> wird heruntergeladen.</li>
+      <li>Die neue <code>index.html</code> im GitHub-Repository hochladen und die alte ersetzen. Die lesbare <code>priocare-app.html</code> <b>nicht</b> hochladen.</li>
+    </ol>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var ITER = 600000, subtle = crypto.subtle;
+  var $ = function (id) { return document.getElementById(id); };
+  function b64e(a) { var s = ''; a = new Uint8Array(a); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function b64d(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function readFile(input) {
+    return new Promise(function (res, rej) {
+      var f = input.files && input.files[0]; if (!f) return rej(new Error('Bitte eine Datei auswählen.'));
+      var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsText(f);
+    });
+  }
+  function download(name, text) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type:'text/html'})); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function msg(id, text, ok) { var m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'bad'); }
+  function key(pw, salt, iter, usage) {
+    return subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (b) {
+      return subtle.deriveKey({name:'PBKDF2', salt:salt, iterations:iter, hash:'SHA-256'}, b, {name:'AES-GCM', length:256}, false, [usage]);
+    });
+  }
+  var RE = /(<script id="pc-payload" type="application\/json">)([\s\S]*?)(<\/script>)/;
+
+  $('d-go').addEventListener('click', function () {
+    msg('d-msg', 'Wird entschlüsselt …', true);
+    readFile($('d-file')).then(function (html) {
+      var m = html.match(RE); if (!m) throw new Error('Keine verschlüsselte PrioCare-Datei.');
+      var P = JSON.parse(m[2]);
+      return key($('d-pw').value, b64d(P.salt), P.iter, 'decrypt').then(function (k) {
+        return subtle.decrypt({name:'AES-GCM', iv:b64d(P.iv)}, k, b64d(P.data));
+      }).catch(function () { throw new Error('Falsches Passwort.'); });
+    }).then(function (buf) {
+      download('priocare-app.html', new TextDecoder().decode(buf));
+      msg('d-msg', 'Fertig – priocare-app.html wurde heruntergeladen.', true);
+    }).catch(function (e) { msg('d-msg', e.message, false); });
+  });
+
+  $('e-go').addEventListener('click', function () {
+    var pw = $('e-pw').value;
+    if (pw.length < 8) return msg('e-msg', 'Das Passwort muss mindestens 8 Zeichen haben.', false);
+    if (pw !== $('e-pw2').value) return msg('e-msg', 'Die Passwörter stimmen nicht überein.', false);
+    msg('e-msg', 'Wird verschlüsselt …', true);
+    var app;
+    readFile($('e-file')).then(function (html) {
+      if (RE.test(html)) throw new Error('Diese Datei ist bereits verschlüsselt. Bitte zuerst Schritt 1 ausführen.');
+      app = html;
+      return fetch('gate-template.html').then(function (r) { if (!r.ok) throw 0; return r.text(); })
+        .catch(function () { throw new Error('gate-template.html konnte nicht geladen werden. Bitte dieses Werkzeug über GitHub Pages öffnen.'); });
+    }).then(function (tpl) {
+      var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      return key(pw, salt, ITER, 'encrypt').then(function (k) {
+        return subtle.encrypt({name:'AES-GCM', iv:iv}, k, new TextEncoder().encode(app));
+      }).then(function (data) {
+        var payload = JSON.stringify({v:1, iter:ITER, salt:b64e(salt), iv:b64e(iv), data:b64e(data)});
+        download('index.html', tpl.replace('/*PAYLOAD*/', function () { return payload; }));
+        msg('e-msg', 'Fertig – neue index.html wurde heruntergeladen.', true);
+      });
+    }).catch(function (e) { msg('e-msg', e.message, false); });
+  });
+})();
+</script>
+</body>
+</html>
